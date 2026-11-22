@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0b1726">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="AeroQuest">
+<meta name="description" content="Fly a 60-second route across the USA. Collect pins, dodge storms, nail the landing.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>AeroQuest USA</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; background: #0b1726; overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: #fff; }
+  #wrap { position: relative; width: 100%; max-width: 480px; height: 100%; margin: 0 auto; overflow: hidden;
+    touch-action: none; user-select: none; -webkit-user-select: none; }
+  canvas#game { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+  #hud { position: absolute; top: 0; left: 0; right: 0; padding: 10px 12px 0; pointer-events: none; display: none; }
+  .hudrow { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .chip { background: rgba(8,20,36,.72); border: 1px solid rgba(255,255,255,.14); border-radius: 999px;
+    padding: 6px 11px; font-size: 13px; font-weight: 600; backdrop-filter: blur(6px); white-space: nowrap; }
+  .chip b { font-size: 16px; }
+  #prog { margin-top: 8px; height: 22px; position: relative; background: rgba(8,20,36,.72);
+    border: 1px solid rgba(255,255,255,.14); border-radius: 999px; overflow: hidden; }
+  #progfill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: linear-gradient(90deg,#1f6feb,#38bdf8); opacity: .55; }
+  #prog .lab { position: absolute; top: 3px; font-size: 11px; font-weight: 700; letter-spacing: .04em; }
+  #prog .l { left: 10px; } #prog .r { right: 10px; }
+  #progplane { position: absolute; top: 1px; font-size: 14px; transform: translateX(-50%) rotate(90deg); }
+  #instr { position: absolute; left: 0; right: 0; bottom: 18px; text-align: center; font-size: 13px; opacity: .85;
+    pointer-events: none; display: none; text-shadow: 0 1px 3px rgba(0,0,0,.8); }
+
+  #toasts { position: absolute; left: 0; right: 0; top: 92px; display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; }
+  .toast { background: rgba(8,20,36,.9); border: 1px solid rgba(255,255,255,.18); border-radius: 12px; padding: 8px 12px;
+    font-size: 13px; max-width: 88%; text-align: center; animation: tin .25s ease-out; }
+  .toast.good { border-color: #34d399; } .toast.bad { border-color: #f87171; } .toast.info { border-color: #38bdf8; }
+  .toast small { display: block; opacity: .7; font-size: 11px; margin-top: 2px; }
+  @keyframes tin { from { transform: translateY(-8px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+  .overlay { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; padding: 16px;
+    background: rgba(5,12,22,.62); backdrop-filter: blur(3px); }
+  .card { width: 100%; max-width: 400px; background: #0f2236; border: 1px solid rgba(255,255,255,.14); border-radius: 18px;
+    padding: 20px 18px; box-shadow: 0 20px 50px rgba(0,0,0,.45); max-height: 100%; overflow-y: auto; }
+  .card h1 { margin: 0; font-size: 28px; letter-spacing: -.01em; }
+  .card h1 span { color: #38bdf8; }
+  .card h2 { margin: 0 0 12px; font-size: 19px; }
+  .card p { margin: 6px 0; font-size: 14px; line-height: 1.45; color: #cfe0f1; }
+  .sub { color: #9fb7cf; font-size: 13px; margin: 2px 0 14px; }
+  .routes { display: grid; gap: 10px; }
+  .rbtn { position: relative; display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; cursor: pointer;
+    background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.16); color: #fff; border-radius: 14px; padding: 12px 14px; }
+  .rbtn:active { transform: scale(.98); }
+  .rbtn.today { border-color: #38bdf8; background: rgba(56,189,248,.12); }
+  .rbtn .codes { font-size: 20px; font-weight: 800; letter-spacing: .02em; white-space: nowrap; }
+  .rbtn .codes i { font-style: normal; opacity: .6; font-size: 14px; margin: 0 4px; }
+  .rbtn .cities { font-size: 12px; color: #9fb7cf; margin-top: 2px; }
+  .rbtn .best { margin-left: auto; text-align: right; font-size: 11px; color: #9fb7cf; white-space: nowrap; }
+  .rbtn .best b { display: block; font-size: 15px; color: #fff; }
+  .badge { position: absolute; top: -8px; left: 12px; background: #38bdf8; color: #06202f; font-size: 10px; font-weight: 800;
+    letter-spacing: .06em; padding: 2px 7px; border-radius: 999px; }
+  ul.how { padding-left: 18px; margin: 14px 0 4px; } ul.how li { font-size: 13px; margin: 4px 0; color: #cfe0f1; }
+  button.btn { width: 100%; border: 0; border-radius: 12px; padding: 14px; font-size: 16px; font-weight: 700; cursor: pointer;
+    background: #1f6feb; color: #fff; margin-top: 8px; }
+  button.btn.alt { background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.18); }
+  button.btn:active { transform: scale(.98); }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .meta { font-size: 12px; opacity: .6; text-align: center; margin-top: 12px; }
+  .opts { display: grid; gap: 8px; margin-top: 12px; }
+  .opt { border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.06); color: #fff; border-radius: 12px;
+    padding: 13px; font-size: 16px; font-weight: 600; text-align: left; cursor: pointer; }
+  .opt.right { background: #065f46; border-color: #34d399; } .opt.wrong { background: #7f1d1d; border-color: #f87171; }
+  #quizTimer { height: 5px; background: rgba(255,255,255,.12); border-radius: 9px; overflow: hidden; margin-top: 12px; }
+  #quizTimer div { height: 100%; width: 100%; background: #fbbf24; }
+  #quizArt { display: none; margin: -4px 0 8px; text-align: center; }
+  #quizArt svg { width: 100%; max-width: 300px; height: auto; animation: wig 1.2s ease-in-out infinite alternate; }
+  #quizArt img { width: 100%; display: block; border-radius: 12px; border: 1px solid rgba(255,255,255,.15); aspect-ratio: 754 / 470; object-fit: cover; background: #2a1d10; }
+  #quizArt .credit { font-size: 10px; color: #8aa3bb; text-align: right; margin-top: 3px; min-height: 12px; }
+  @keyframes wig { from { transform: translateX(-4px) rotate(-1deg); } to { transform: translateX(4px) rotate(1deg); } }
+  #quizExplain { display: none; margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: rgba(56,189,248,.12);
+    border: 1px solid rgba(56,189,248,.35); font-size: 13px; line-height: 1.45; color: #dcecfa; }
+  img#cardImg { width: 100%; border-radius: 12px; display: block; margin: 4px 0 10px; border: 1px solid rgba(255,255,255,.12); }
+  #shareNote { font-size: 12px; color: #9fb7cf; text-align: center; min-height: 16px; margin-top: 6px; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="game"></canvas>
+
+  <div id="hud">
+    <div class="hudrow">
+      <div class="chip">Score <b id="hScore">0</b></div>
+      <div class="chip">📍 <b id="hPins">0</b>/5</div>
+      <div class="chip" id="hAlt">FL000</div>
+    </div>
+    <div id="prog"><div id="progfill"></div><span class="lab l" id="hFrom">JFK</span><span class="lab r" id="hTo">MIA</span><span id="progplane">✈</span></div>
+  </div>
+  <div id="toasts"></div>
+  <div id="instr">Drag left / right anywhere to steer</div>
+
+  <div class="overlay" id="startOv" style="display:flex">
+    <div class="card">
+      <h1>AeroQuest <span>USA</span></h1>
+      <div class="sub">Pick a flight · about 60 seconds each</div>
+      <div class="routes" id="routeList"></div>
+      <ul class="how">
+        <li><b>Drag</b> left / right to steer (arrow keys on desktop)</li>
+        <li>Stay on the <b>dashed airway</b> · collect <b>5 pins</b> · dodge <b>storms</b> &amp; <b>traffic</b></li>
+        <li>Answer the <b>landmark question</b>, then land on the <b>centerline</b></li>
+      </ul>
+      <div class="meta" id="startMeta">Sponsors shown are fictional demos</div>
+    </div>
+  </div>
+
+  <div class="overlay" id="quizOv">
+    <div class="card">
+      <div id="quizArt"></div>
+      <h2 id="quizTitle">Landmark below!</h2>
+      <p id="quizText"></p>
+      <div class="opts" id="quizOpts"></div>
+      <div id="quizTimer"><div id="quizBar"></div></div>
+      <div id="quizExplain"></div>
+    </div>
+  </div>
+
+  <div class="overlay" id="endOv">
+    <div class="card">
+      <img id="cardImg" alt="Score card">
+      <button class="btn" id="shareBtn">Share score</button>
+      <div class="row2">
+        <button class="btn alt" id="againBtn">Fly again ↻</button>
+        <button class="btn alt" id="routesBtn">Other routes</button>
+      </div>
+      <div id="shareNote"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+
+/* =====================================================================
+   ROUTES — everything route-specific lives here. Add a route by copying
+   one block. Coordinates are real [lat, lng]. Sponsors are fictional.
+   ===================================================================== */
+const SNAKE_SVG = `<svg viewBox="0 0 300 120" xmlns="http://www.w3.org/2000/svg" aria-label="Snake with a diamond-shaped head">
+  <ellipse cx="150" cy="104" rx="130" ry="9" fill="rgba(0,0,0,.25)"/>
+  <path d="M20 78 C55 40, 85 40, 110 70 S160 102, 190 70 S230 38, 248 58" fill="none" stroke="#7a5a2e" stroke-width="24" stroke-linecap="round"/>
+  <path d="M20 78 C55 40, 85 40, 110 70 S160 102, 190 70 S230 38, 248 58" fill="none" stroke="#c9a064" stroke-width="18" stroke-linecap="round"/>
+  <g fill="#6b4a22">
+    <path d="M44 58 l9 -7 l9 7 l-9 7z"/><path d="M80 48 l9 -7 l9 7 l-9 7z"/><path d="M110 70 l9 -7 l9 7 l-9 7z"/>
+    <path d="M142 86 l9 -7 l9 7 l-9 7z"/><path d="M176 80 l9 -7 l9 7 l-9 7z"/><path d="M206 56 l9 -7 l9 7 l-9 7z"/>
+  </g>
+  <path d="M236 58 L262 38 L292 56 L262 76 Z" fill="#a37a42" stroke="#5e4120" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M250 50 L262 44 L276 52" fill="none" stroke="#5e4120" stroke-width="2"/>
+  <circle cx="270" cy="50" r="4" fill="#1b1b1b"/><circle cx="271" cy="49" r="1.3" fill="#fff"/>
+  <path d="M291 56 L300 56 M300 56 l6 -5 M300 56 l6 5" stroke="#d3293a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+</svg>`;
+
+const ROUTES = [
+{
+  id: 'jfk-mia',
+  from: { code: 'JFK', city: 'New York', lat: 40.6413, lng: -73.7781 },
+  to:   { code: 'MIA', city: 'Miami',    lat: 25.7959, lng: -80.2870 },
+  airport: 'MIA · Miami Intl', palette: 'coastal', wiggle: { amp: 90, period: 1700, phase: .6 },
+  cities: [['New York',40.71,-74.01,1],['Newark',40.74,-74.17],['Philadelphia',39.95,-75.17,1],['Atlantic City',39.36,-74.42,1],
+    ['Baltimore',39.29,-76.61,1],['Washington',38.91,-77.04,1],['Ocean City',38.34,-75.08],['Norfolk',36.85,-76.29,1],['Kitty Hawk',36.06,-75.70],
+    ['Raleigh',35.78,-78.64,1],['Wilmington',34.23,-77.94,1],['Myrtle Beach',33.69,-78.89],['Charleston',32.78,-79.93,1],['Savannah',32.08,-81.09,1],
+    ['Jacksonville',30.33,-81.66,1],['Daytona Beach',29.21,-81.02],['Orlando',28.54,-81.38,1],['Cape Canaveral',28.39,-80.60],
+    ['West Palm Beach',26.71,-80.05,1],['Fort Lauderdale',26.12,-80.14,1],['Miami',25.76,-80.19,1]],
+  water: [[[41.2,-71.8],[41.0,-72.0],[40.75,-73.0],[40.58,-73.9],[40.45,-74.0],[40.1,-74.03],[39.7,-74.12],[39.36,-74.42],[38.93,-74.92],
+    [38.78,-75.08],[38.45,-75.05],[38.0,-75.25],[37.5,-75.6],[37.1,-75.95],[36.9,-75.98],[36.55,-75.87],[36.0,-75.65],[35.6,-75.47],
+    [35.23,-75.53],[35.1,-75.95],[34.7,-76.6],[34.6,-77.1],[34.2,-77.8],[33.9,-78.0],[33.85,-78.6],[33.4,-79.1],[32.8,-79.85],[32.4,-80.4],
+    [32.0,-80.85],[31.5,-81.2],[31.0,-81.4],[30.4,-81.4],[29.9,-81.3],[29.2,-81.0],[28.6,-80.6],[28.0,-80.55],[27.4,-80.25],[26.7,-80.03],
+    [26.1,-80.1],[25.75,-80.15],[25.4,-80.3],[25.0,-80.5],[24.4,-80.6],[24.4,-68],[42,-68]],
+    [[39.6,-76.1],[39.2,-76.3],[38.6,-76.4],[38.0,-76.25],[37.3,-76.3],[37.0,-76.0],[37.2,-75.95],[37.9,-75.75],[38.5,-76.0],[39.3,-76.0]]], // Chesapeake Bay
+  rivers: [[[41.6,-73.95],[41.0,-73.92],[40.7,-74.02]], [[40.2,-74.75],[39.95,-75.13],[39.6,-75.55],[39.2,-75.4]],
+    [[35.3,-78.9],[34.6,-78.3],[34.23,-77.95],[33.9,-78.0]], [[33.2,-81.8],[32.6,-81.3],[32.08,-81.09],[32.03,-80.9]],
+    [[30.4,-81.62],[29.6,-81.65],[29.0,-81.35],[28.55,-81.05]]],
+  road: [[40.71,-74.01],[39.95,-75.17],[39.29,-76.61],[38.91,-77.04],[37.54,-77.44],[35.05,-78.88],[34.2,-79.76],[32.4,-80.9],[32.08,-81.2],
+    [30.33,-81.66],[29.21,-81.1],[28.0,-80.7],[26.71,-80.1],[25.76,-80.21]],
+  regions: [['Pine Barrens',39.8,-74.55,190,'forest'],['Great Dismal Swamp',36.6,-76.5,150,'wetland'],['Atlantic Ocean',36.2,-73.6,0,'sea'],
+    ['Gulf Stream',32.0,-78.6,0,'sea'],['Francis Marion Forest',33.1,-79.6,140,'forest'],['Everglades',25.95,-80.75,250,'wetland']],
+  ships: [[40.0,-73.4],[38.6,-74.0],[37.0,-74.7],[35.7,-74.6],[34.0,-76.6],[32.2,-78.9],[30.5,-80.0],[28.8,-79.9],[27.0,-79.7]],
+  pins: [{ f: .12, off: 95,  icon: '🥯', name: 'Liberty Bagel Co.',       reward: 'Free bagel at any NYC shop' },
+         { f: .30, off: -100, icon: '🏄', name: 'Outer Banks Surf School', reward: '20% off a beginner lesson' },
+         { f: .50, off: 90,  icon: '🦐', name: 'Lowcountry Shrimp Shack', reward: 'Free hushpuppies in Charleston' },
+         { f: .70, off: -95, icon: '🚀', name: 'Space Coast Tours',       reward: '2-for-1 launch-viewing tickets' },
+         { f: .88, off: 100, icon: '🚤', name: 'Biscayne Boat Rentals',   reward: '$25 off a half-day boat' }],
+  quizzes: [{ lat: 36.02, lng: -75.67, title: '✈️ History below!',
+    text: "You're passing the Outer Banks, where the <b>Wright brothers</b> made the first powered airplane flight in <b>1903</b>. Which state are you over?",
+    options: ['Virginia', 'North Carolina', 'South Carolina'], answer: 'North Carolina' }],
+},
+{
+  id: 'lax-las',
+  from: { code: 'LAX', city: 'Los Angeles', lat: 33.9416, lng: -118.4085 },
+  to:   { code: 'LAS', city: 'Las Vegas',   lat: 36.0840, lng: -115.1537 },
+  airport: 'LAS · Harry Reid Intl', palette: 'desert', wiggle: { amp: 80, period: 1500, phase: 1.4 },
+  cities: [['Los Angeles',34.05,-118.24,1],['Santa Monica',34.02,-118.49],['Pasadena',34.15,-118.14],['Long Beach',33.77,-118.19,1],
+    ['Ontario',34.06,-117.65],['San Bernardino',34.11,-117.29,1],['Palmdale',34.58,-118.12],['Victorville',34.54,-117.29,1],
+    ['Barstow',34.90,-117.02,1],['Baker',35.27,-116.07],['Primm',35.61,-115.39],['Henderson',36.04,-114.98],['Las Vegas',36.17,-115.14,1]],
+  water: [[[33.0,-117.5],[33.6,-117.9],[33.72,-118.10],[33.70,-118.29],[33.77,-118.41],[33.86,-118.40],[33.97,-118.45],[34.03,-118.52],
+    [34.04,-118.80],[34.08,-119.10],[34.1,-120.5],[33.0,-120.5]],
+    [[36.15,-114.85],[36.10,-114.75],[36.05,-114.55],[36.15,-114.40],[36.25,-114.45],[36.20,-114.75]]],   // Lake Mead
+  rivers: [[[34.25,-117.27],[34.55,-117.2],[34.9,-117.0],[35.05,-116.4],[35.2,-116.15]], [[34.17,-118.45],[34.05,-118.23],[33.77,-118.2]]],
+  road: [[34.05,-118.24],[34.06,-117.65],[34.25,-117.43],[34.54,-117.29],[34.9,-117.02],[35.27,-116.07],[35.61,-115.39],[36.17,-115.14]],
+  regions: [['San Gabriel Mountains',34.3,-117.95,210,'mtn'],['San Bernardino Mountains',34.2,-116.9,200,'mtn'],
+    ['Mojave Desert',35.0,-116.6,320,'desert'],['Mojave Preserve',35.2,-115.6,220,'desert'],['Spring Mountains',36.25,-115.65,170,'mtn'],
+    ['Pacific Ocean',33.75,-118.75,0,'sea'],['Lake Mead',36.12,-114.62,0,'sea']],
+  ships: [[33.65,-118.35],[33.55,-118.1],[33.8,-118.75]],
+  pins: [{ f: .12, off: -95, icon: '🌮', name: 'Sunset Taco Truck',  reward: 'Free taco in Santa Monica' },
+         { f: .30, off: 100, icon: '⛽', name: 'Desert Oasis Fuel',   reward: 'Free iced drink with a fill-up' },
+         { f: .50, off: -90, icon: '🏜️', name: 'Mojave Jeep Tours',  reward: '15% off a sunset tour' },
+         { f: .70, off: 95,  icon: '🎭', name: 'Neon Nights Shows',  reward: '2-for-1 show tickets' },
+         { f: .88, off: -100, icon: '🏨', name: 'Strip View Suites', reward: '15% off a Strip-view room' }],
+  quizzes: [{ lat: 34.95, lng: -116.95, title: '🐍 Snake on the route!', art: 'photo', photo: 'copperhead.jpg', photoCredit: 'Photo: copperhead · CDC / Public Health Image Library (public domain)', sprite: 'snake',
+    text: "A snake with a <b>diamond-shaped head</b> just popped up on the route! Look at that head. What kind of snake is this?",
+    options: ['Copperhead', 'Coral', 'Rat snake'], answer: 'Copperhead',
+    explain: "🐍 That's a <b>copperhead</b>: a pit viper with a broad, diamond-shaped head and hourglass bands. Coral snakes and rat snakes have narrow heads. Copperheads live in the eastern US, though. Out here in the Mojave, the diamond-headed snake you'd actually meet is the <b>Mojave rattlesnake</b>, another pit viper. Keep your distance!" },
+   { lat: 35.27, lng: -116.07, title: '🌡️ Landmark below!',
+    text: "You're over <b>Baker</b>, home of the world's tallest thermometer (134 ft). Which desert are you crossing?",
+    options: ['Sonoran', 'Great Basin', 'Mojave'], answer: 'Mojave' }],
+},
+{
+  id: 'ord-den',
+  from: { code: 'ORD', city: 'Chicago', lat: 41.9742, lng: -87.9073 },
+  to:   { code: 'DEN', city: 'Denver',  lat: 39.8561, lng: -104.6737 },
+  airport: 'DEN · Denver Intl', palette: 'plains', wiggle: { amp: 100, period: 1900, phase: 0 },
+  cities: [['Chicago',41.88,-87.63,1],['Rockford',42.27,-89.09],['Davenport',41.52,-90.58,1],['Iowa City',41.66,-91.53],
+    ['Des Moines',41.59,-93.62,1],['Omaha',41.26,-95.93,1],['Lincoln',40.81,-96.70,1],['Grand Island',40.92,-98.34],
+    ['Kearney',40.70,-99.08],['North Platte',41.12,-100.77,1],['Sterling',40.63,-103.21],['Fort Morgan',40.25,-103.80],
+    ['Denver',39.74,-104.99,1],['Boulder',40.01,-105.27]],
+  water: [[[43.5,-87.8],[42.6,-87.8],[42.3,-87.83],[42.05,-87.68],[41.88,-87.61],[41.7,-87.52],[41.62,-87.3],[41.65,-87.0],
+    [41.75,-86.75],[42.1,-86.48],[42.6,-86.25],[43.5,-86.4]]],
+  rivers: [[[43.0,-91.2],[42.0,-90.2],[41.52,-90.55],[40.6,-91.1],[39.9,-91.4]], [[42.5,-96.4],[41.6,-96.05],[41.26,-95.9],[40.6,-95.7],[39.5,-95.0]],
+    [[41.03,-96.1],[40.9,-97.5],[40.7,-99.0],[41.12,-100.77],[41.2,-101.6]], [[41.12,-100.77],[40.9,-101.9],[40.63,-103.2],[40.25,-103.8],[39.8,-104.95]]],
+  road: [[41.88,-87.63],[41.5,-88.3],[41.52,-90.58],[41.66,-91.53],[41.59,-93.62],[41.26,-95.93],[40.81,-96.70],[40.92,-98.34],
+    [40.70,-99.08],[41.12,-100.77],[40.63,-103.21],[40.25,-103.80],[39.8,-104.8]],
+  regions: [['Lake Michigan',42.4,-87.1,0,'sea'],['Loess Hills',41.75,-95.95,120,'forest'],['Nebraska Sandhills',42.0,-100.4,260,'desert'],
+    ['Rocky Mountains',39.9,-105.7,300,'mtn'],['Shabbona Woods',41.75,-88.85,110,'forest']],
+  ships: [[42.2,-87.3]],
+  pins: [{ f: .12, off: 95,  icon: '🍕', name: 'Windy City Deep Dish',    reward: 'Free slice in Chicago' },
+         { f: .30, off: -100, icon: '🌽', name: 'Prairie Corn Co.',       reward: 'Free bag of kettle corn' },
+         { f: .50, off: 90,  icon: '🚲', name: 'Cornhusker Cycles',       reward: 'Free bike rental in Lincoln' },
+         { f: .70, off: -95, icon: '🥩', name: 'Platte River Grill',      reward: '$10 off a steak dinner' },
+         { f: .88, off: 100, icon: '⛷️', name: 'Front Range Ski Rentals', reward: '20% off ski rentals' }],
+  quizzes: [{ lat: 41.26, lng: -95.93, title: '🌉 River below!',
+    text: "You're crossing the <b>Missouri River</b> at <b>Omaha</b>, home of the College World Series. Which state is Omaha in?",
+    options: ['Iowa', 'Nebraska', 'Kansas'], answer: 'Nebraska' }],
+},
+{
+  id: 'jfk-lax',
+  from: { code: 'JFK', city: 'New York',    lat: 40.6413, lng: -73.7781 },
+  to:   { code: 'LAX', city: 'Los Angeles', lat: 33.9416, lng: -118.4085 },
+  airport: 'LAX · Los Angeles Intl', palette: 'plains', wiggle: { amp: 90, period: 1600, phase: 2.1 },
+  cities: [['New York',40.71,-74.01,1],['Philadelphia',39.95,-75.17,1],['Harrisburg',40.27,-76.88],['Pittsburgh',40.44,-80.00,1],
+    ['Columbus',39.96,-83.00,1],['Indianapolis',39.77,-86.16,1],['St. Louis',38.63,-90.20,1],['Kansas City',39.10,-94.58,1],
+    ['Wichita',37.69,-97.34,1],['Oklahoma City',35.47,-97.52,1],['Amarillo',35.22,-101.83,1],['Santa Fe',35.69,-105.94],
+    ['Albuquerque',35.08,-106.65,1],['Flagstaff',35.20,-111.65],['Las Vegas',36.17,-115.14,1],['Palm Springs',33.83,-116.55],
+    ['Los Angeles',34.05,-118.24,1]],
+  water: [[[41.2,-71.8],[40.75,-73.0],[40.58,-73.9],[40.45,-74.0],[40.1,-74.03],[39.5,-74.3],[38.9,-74.9],[38.0,-74.5],[38.0,-70],[41.2,-70]],
+    [[33.0,-117.5],[33.6,-117.9],[33.72,-118.10],[33.70,-118.29],[33.77,-118.41],[33.86,-118.40],[33.97,-118.45],[34.03,-118.52],
+     [34.04,-118.80],[34.08,-119.10],[34.1,-120.5],[33.0,-120.5]]],
+  rivers: [[[40.0,-91.4],[39.0,-90.5],[38.63,-90.18],[37.8,-89.8],[37.0,-89.2]], [[39.1,-94.6],[38.95,-92.3],[38.8,-90.5]],
+    [[40.44,-80.0],[39.4,-81.4],[38.4,-82.6],[39.1,-84.5],[38.25,-85.75],[37.0,-89.2]], [[38.4,-98.8],[37.69,-97.34],[36.9,-97.0]],
+    [[37.0,-106.0],[35.69,-106.05],[35.08,-106.65],[34.0,-106.9]], [[36.86,-111.6],[36.1,-112.1],[36.0,-113.8],[35.2,-114.6],[34.0,-114.5]]],
+  road: [[40.71,-74.01],[40.27,-76.88],[40.44,-80.0],[39.96,-83.0],[39.77,-86.16],[38.63,-90.2],[37.2,-93.3],[35.47,-97.52],
+    [35.22,-101.83],[35.08,-106.65],[35.2,-111.65],[34.9,-117.02],[34.05,-118.24]],
+  regions: [['Atlantic Ocean',40.2,-73.3,0,'sea'],['Appalachian Mountains',40.0,-78.6,260,'mtn'],['Ozarks',37.0,-92.5,220,'forest'],
+    ['Sangre de Cristo Mountains',35.9,-105.6,180,'mtn'],['Painted Desert',35.1,-109.8,240,'desert'],['Grand Canyon',36.1,-112.1,170,'desert'],
+    ['Mojave Desert',34.9,-116.3,260,'desert'],['San Gabriel Mountains',34.3,-117.95,150,'mtn'],['Pacific Ocean',33.8,-118.8,0,'sea']],
+  ships: [[40.3,-73.6],[33.7,-118.45]],
+  pins: [{ f: .12, off: 95,  icon: '🍕', name: 'Brooklyn Slice Co.',   reward: 'Free slice in Brooklyn' },
+         { f: .30, off: -100, icon: '🍖', name: 'Gateway BBQ',         reward: '$5 off ribs in St. Louis' },
+         { f: .50, off: 90,  icon: '🥤', name: 'Route 66 Diner',       reward: 'Free milkshake in Amarillo' },
+         { f: .70, off: -95, icon: '🎈', name: 'Desert Balloon Rides', reward: '10% off a sunrise balloon flight' },
+         { f: .88, off: 100, icon: '🚲', name: 'Venice Beach Bikes',   reward: 'Free 2-hour bike rental' }],
+  quizzes: [{ lat: 38.63, lng: -90.20, title: '🏛️ Landmark below!',
+      text: "That's the <b>Gateway Arch</b> in St. Louis, 630 feet tall. Which river does it stand beside?",
+      options: ['Ohio', 'Mississippi', 'Missouri'], answer: 'Mississippi' },
+    { lat: 35.08, lng: -106.65, title: '🎈 City below!',
+      text: "This desert city hosts one of the world's biggest <b>hot-air balloon festivals</b> every October. Which city is it?",
+      options: ['Santa Fe', 'Amarillo', 'Albuquerque'], answer: 'Albuquerque' }],
+},
+{
+  id: 'atl-mco',
+  from: { code: 'ATL', city: 'Atlanta', lat: 33.6407, lng: -84.4277 },
+  to:   { code: 'MCO', city: 'Orlando', lat: 28.4312, lng: -81.3081 },
+  airport: 'MCO · Orlando Intl', palette: 'coastal', wiggle: { amp: 80, period: 1500, phase: .3 },
+  cities: [['Atlanta',33.75,-84.39,1],['Macon',32.84,-83.63,1],['Tifton',31.45,-83.51],['Valdosta',30.83,-83.28,1],
+    ['Lake City',30.19,-82.64],['Jacksonville',30.33,-81.66,1],['Gainesville',29.65,-82.32,1],['Ocala',29.19,-82.14,1],
+    ['Daytona Beach',29.21,-81.02],['Orlando',28.54,-81.38,1]],
+  water: [[[29.40,-81.62],[29.33,-81.55],[29.22,-81.58],[29.15,-81.62],[29.25,-81.67],[29.35,-81.67]],
+    [[28.95,-81.95],[28.86,-81.80],[28.78,-81.82],[28.85,-81.97]],
+    [[30.4,-81.40],[29.9,-81.30],[29.2,-81.0],[28.6,-80.6],[28.0,-80.55],[28.0,-79.0],[30.4,-79.0]]],
+  rivers: [[[33.6,-83.85],[32.84,-83.63],[32.0,-83.3],[31.6,-82.8]], [[30.9,-82.4],[30.39,-82.95],[29.9,-82.9],[29.3,-83.1]],
+    [[30.3,-81.65],[29.6,-81.65],[29.0,-81.35],[28.55,-81.05]]],
+  road: [[33.75,-84.39],[33.0,-84.1],[32.84,-83.63],[31.45,-83.51],[30.83,-83.28],[30.19,-82.64],[29.65,-82.32],[29.19,-82.14],[28.8,-81.9],[28.54,-81.38]],
+  regions: [['Georgia Piedmont',33.3,-84.1,150,'forest'],['Okefenokee Swamp',30.8,-82.3,220,'wetland'],['Osceola Forest',30.35,-82.45,150,'forest'],
+    ['Ocala National Forest',29.2,-81.75,200,'forest'],['Atlantic Ocean',29.6,-80.6,0,'sea']],
+  ships: [[29.8,-80.9]],
+  pins: [{ f: .12, off: 95,  icon: '🍑', name: 'Peach Grove Market',      reward: 'Free peach cobbler cup' },
+         { f: .30, off: -100, icon: '🌸', name: 'Macon Bloom Trolley',    reward: '2-for-1 trolley tour' },
+         { f: .50, off: 90,  icon: '🐊', name: 'Swamp Boat Tours',        reward: '15% off an airboat ride' },
+         { f: .70, off: -95, icon: '🛶', name: 'Springs Kayak Co.',       reward: 'Free tube rental at the springs' },
+         { f: .88, off: 100, icon: '🎢', name: 'Sunshine Park Passes',    reward: '10% off a 2-day park pass' }],
+  quizzes: [{ lat: 32.84, lng: -83.63, title: '🌸 City below!',
+      text: "You're over <b>Macon, Georgia</b>, which throws a huge festival every spring for its 300,000+ pink-blossomed trees. Which tree is it?",
+      options: ['Magnolia', 'Dogwood', 'Cherry'], answer: 'Cherry' },
+    { lat: 30.8, lng: -82.3, title: '🐊 Swamp below!',
+      text: "Below you is the <b>Okefenokee Swamp</b>, home to thousands of large reptiles. Which one is it famous for?",
+      options: ['Alligators', 'Crocodiles', 'Iguanas'], answer: 'Alligators' }],
+},
+{
+  id: 'hnl-ogg',
+  from: { code: 'HNL', city: 'Honolulu', lat: 21.3187, lng: -157.9225 },
+  to:   { code: 'OGG', city: 'Maui',     lat: 20.8986, lng: -156.4305 },
+  airport: 'OGG · Kahului, Maui', palette: 'ocean', wiggle: { amp: 80, period: 1300, phase: 1.0 },
+  land: [[[21.71,-158.0],[21.58,-158.27],[21.44,-158.23],[21.30,-158.11],[21.29,-157.95],[21.25,-157.81],[21.26,-157.70],[21.31,-157.65],
+          [21.45,-157.75],[21.56,-157.86],[21.68,-157.93]],                                                              // Oʻahu
+    [[21.21,-157.31],[21.10,-157.30],[21.08,-157.10],[21.05,-156.85],[21.06,-156.71],[21.16,-156.71],[21.20,-156.95],[21.22,-157.15]], // Molokaʻi
+    [[20.93,-157.0],[20.80,-157.03],[20.73,-156.93],[20.76,-156.82],[20.87,-156.80],[20.92,-156.88]],                    // Lānaʻi
+    [[20.60,-156.69],[20.51,-156.66],[20.52,-156.55],[20.58,-156.54]],                                                   // Kahoʻolawe
+    [[21.03,-156.62],[20.94,-156.69],[20.80,-156.62],[20.79,-156.47],[20.70,-156.45],[20.59,-156.40],[20.58,-156.13],[20.70,-155.98],
+     [20.85,-155.98],[20.94,-156.10],[20.92,-156.33],[20.89,-156.47],[21.0,-156.55]]],                                   // Maui
+  cities: [['Honolulu',21.31,-157.86,1],['Waikīkī',21.28,-157.83],['Kaunakakai',21.09,-157.02],['Lānaʻi City',20.83,-156.92],
+    ['Lahaina',20.88,-156.68],['Kahului',20.89,-156.47,1],['Kīhei',20.76,-156.45]],
+  water: [], rivers: [],
+  road: [[[21.33,-158.08],[21.31,-157.86],[21.28,-157.71]], [[20.89,-156.47],[20.76,-156.45]], [[20.89,-156.47],[20.88,-156.68]]],
+  regions: [['Diamond Head',21.262,-157.806,45,'mtn'],['Koʻolau Range',21.45,-157.85,110,'mtn'],['Kaʻiwi Channel',21.2,-157.45,0,'sea'],
+    ['Molokaʻi forest',21.13,-156.95,90,'forest'],['Pailolo Channel',21.05,-156.78,0,'sea'],['West Maui Mountains',20.88,-156.6,90,'mtn'],
+    ['Haleakalā',20.71,-156.25,190,'mtn']],
+  ships: [[21.25,-157.55],[21.15,-157.42],[21.1,-156.6]],
+  pins: [{ f: .12, off: 95,  icon: '🍧', name: 'Aloha Shave Ice',       reward: 'Free shave ice in Waikīkī' },
+         { f: .32, off: -100, icon: '🤿', name: 'Molokaʻi Snorkel Co.', reward: '20% off a reef tour' },
+         { f: .52, off: 90,  icon: '🐋', name: 'Pailolo Whale Watch',   reward: '2-for-1 whale-watch cruise' },
+         { f: .70, off: -95, icon: '🌺', name: 'Maui Lei Stand',        reward: 'Free fresh flower lei' },
+         { f: .88, off: 100, icon: '🌋', name: 'Haleakalā Sunrise Tours', reward: '15% off a sunrise tour' }],
+  quizzes: [{ lat: 21.262, lng: -157.806, title: '💎 Landmark below!',
+      text: "That crater is <b>Diamond Head</b>. In the 1800s, sailors spotted sparkling crystals on its slopes and gave it its name. What did they think the crystals were?",
+      options: ['Gold', 'Diamonds', 'Silver'], answer: 'Diamonds',
+      explain: "💎 They thought they'd found <b>diamonds</b>. The crystals were really calcite, a common mineral, but the name stuck." }],
+}];
+
+// Crossing traffic: f = when it appears (fraction of flight), side = enters from right (+1) or left (-1),
+// k = its forward speed vs yours (negative = oncoming), vl = sideways speed px/s, aim = px offset from you
+const TRAFFIC_DEFS = [ { f: .15, side:  1, k: .35,  vl: 205, aim: 0 },   { f: .27, side: -1, k: -.25, vl: 215, aim: 20 },
+                       { f: .37, side:  1, k: .50,  vl: 225, aim: -25 }, { f: .53, side: -1, k: -.35, vl: 235, aim: 0 },
+                       { f: .65, side:  1, k: .15,  vl: 240, aim: 25 },  { f: .73, side: -1, k: .0,   vl: 250, aim: -15 } ];
+const STORM_DEFS = [ { f: .20, off: 0, r: 46, sway: 60 }, { f: .40, off: -30, r: 52, sway: 70 }, { f: .60, off: 40, r: 50, sway: 55 },
+                     { f: .78, off: -10, r: 56, sway: 80 }, { f: .84, off: 70, r: 40, sway: 40 } ];
+const PALETTES = {
+  coastal: { base: '#9cc97a', patches: ['#8fbf6a', '#a9c97a', '#c9cf86', '#79a95a'], grid: false, city: ['rgba(215,200,185,.9)', 'rgba(190,170,150,.95)'] },
+  desert:  { base: '#dcc79c', patches: ['#d4bb8a', '#e3d1a8', '#cdb07c', '#c9b48e'], grid: false, city: ['rgba(235,225,210,.95)', 'rgba(200,185,165,.95)'] },
+  ocean:   { base: '#3f8fd0', patches: [], grid: false, noPatches: true, land: '#86b86a', city: ['rgba(240,232,220,.95)', 'rgba(205,190,170,.95)'] },
+  plains:  { base: '#a8c77a', patches: ['#c9cf6a', '#9fc06a', '#d8c878', '#88b05a'], grid: true,  city: ['rgba(215,200,185,.9)', 'rgba(190,170,150,.95)'] },
+};
+
+/* ---------------- Storage (best-effort) ---------------- */
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('aqus_' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('aqus_' + k, JSON.stringify(v)); } catch (e) {} }
+};
+
+/* ---------------- Route setup (projection + scenery) ---------------- */
+const WORLD = 5240;                      // every flight is the same on-screen length (~54 s)
+const CRUISE_SPEED = WORLD / 54;
+let RT, LAT0, LNG0, KX, F, R, D_KM, S, RUNWAY, CITIES, RIVERS, ROADS, LAND, REGIONS, WATER, SHIPS, PATCHES, TREES, QUIZZES, PAL;
+const KY = 111.32;
+const km = (lat, lng) => [(lng - LNG0) * KX, (lat - LAT0) * KY];
+const toRoute = (lat, lng) => { const p = km(lat, lng); return [(p[0] * F[0] + p[1] * F[1]) * S, (p[0] * R[0] + p[1] * R[1]) * S]; }; // px [d, l]
+const ll = arr => arr.map(([la, ln]) => toRoute(la, ln));
+
+function smooth(e0, e1, x) { const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0))); return t * t * (3 - 2 * t); }
+function corridorL(d) {
+  const w = RT.wiggle;
+  const env = smooth(0, 450, d) * (1 - smooth(RUNWAY.d - 1150, RUNWAY.d - 520, d));
+  return w.amp * Math.sin(d / w.period * Math.PI * 2 + w.phase) * env;
+}
+
+function setupRoute(rt) {
+  RT = rt; PAL = PALETTES[rt.palette];
+  LAT0 = rt.from.lat; LNG0 = rt.from.lng;
+  KX = 111.32 * Math.cos(((rt.from.lat + rt.to.lat) / 2) * Math.PI / 180);
+  const T = km(rt.to.lat, rt.to.lng); D_KM = Math.hypot(T[0], T[1]);
+  F = [T[0] / D_KM, T[1] / D_KM]; R = [F[1], -F[0]]; S = WORLD / D_KM;
+  RUNWAY = { d: WORLD - 150, l: 0, len: 170, w: 26 };
+  CITIES = rt.cities.map(c => { const [d, l] = toRoute(c[1], c[2]); return { name: c[0], d, l, big: !!c[3] }; });
+  RIVERS = rt.rivers.map(ll); ROADS = (Array.isArray(rt.road[0][0]) ? rt.road : [rt.road]).map(ll); LAND = (rt.land || []).map(ll); WATER = rt.water.map(ll); SHIPS = ll(rt.ships);
+  REGIONS = rt.regions.map(([name, la, ln, r, kind]) => { const [d, l] = toRoute(la, ln); return { name, d, l, r, kind }; });
+  QUIZZES = rt.quizzes.map(q => { const [d, l] = toRoute(q.lat, q.lng); return { ...q, sd: d, sl: l, d: d - 160 }; }).sort((a, b) => a.d - b.d);
+  // terrain
+  let seed = 7 + rt.id.length * 31; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  PATCHES = [];
+  for (let i = 0; i < (PAL.noPatches ? 0 : 1500); i++) {
+    const d = -500 + rnd() * (WORLD + 1300), l = corridorL(Math.max(0, d)) + (rnd() - .5) * 1300;
+    const sz = PAL.grid ? 40 + rnd() * 50 : 0;
+    PATCHES.push({ d, l, w: PAL.grid ? sz : 30 + rnd() * 70, h: PAL.grid ? sz : 24 + rnd() * 60,
+      a: PAL.grid ? 0 : (rnd() - .5) * .6, c: PAL.patches[Math.floor(rnd() * PAL.patches.length)] });
+  }
+  TREES = [];
+  for (const g of REGIONS) { if (g.kind === 'sea') continue;
+    for (let i = 0; i < (g.kind === 'mtn' ? 45 : 55); i++) { const a = rnd() * Math.PI * 2, rr = Math.sqrt(rnd()) * g.r;
+      TREES.push({ d: g.d + Math.sin(a) * rr, l: g.l + Math.cos(a) * rr, kind: g.kind, s: .7 + rnd() * .6 }); } }
+}
+
+/* ---------------- Canvas ---------------- */
+const wrap = document.getElementById('wrap');
+const cv = document.getElementById('game'); const ctx = cv.getContext('2d');
+let W = 0, H = 0;
+function resize() { const DPR = Math.min(window.devicePixelRatio || 1, 2); W = wrap.clientWidth; H = wrap.clientHeight;
+  cv.width = W * DPR; cv.height = H * DPR; ctx.setTransform(DPR, 0, 0, DPR, 0, 0); }
+window.addEventListener('resize', resize); resize();
+
+/* ---------------- Game state ---------------- */
+let G;
+function newGame() {
+  G = { state: 'ready', d: 0, off: 0, target: 0, vOff: 0, speed: CRUISE_SPEED, t: 0, score: 0, onCourse: 0, onCourseAcc: 0,
+    pinsGot: 0, stormHits: 0, quizIdx: 0, quizRes: [], landing: null, camL: 0, shake: 0, turb: 0, hitCd: 0, rolled: 0,
+    pins: RT.pins.map(p => ({ ...p, d: p.f * WORLD, got: false })),
+    storms: STORM_DEFS.map((s, i) => ({ ...s, d: s.f * WORLD, ph: i * 1.7 })),
+    traffic: TRAFFIC_DEFS.map(t => ({ ...t, d0: t.f * WORLD, state: 'wait' })), trafficHits: 0, trafficAvoided: 0, trafficToast: false,
+    clouds: Array.from({ length: 14 }, () => ({ x: Math.random() * 600 - 300, y: Math.random() * 1400, s: .6 + Math.random() * 1.2, v: .45 + Math.random() * .35 })),
+    touchdown: false, finalShown: false };
+}
+
+/* ---------------- Input ---------------- */
+let drag = null; const keys = {};
+wrap.addEventListener('pointerdown', e => {
+  if (!G || G.state !== 'fly' || e.target.closest('.overlay')) return;
+  drag = { x: e.clientX, start: G.target }; document.getElementById('instr').style.display = 'none';
+});
+wrap.addEventListener('pointermove', e => { if (drag && G.state === 'fly') G.target = clampOff(drag.start + (e.clientX - drag.x) * 1.5); });
+wrap.addEventListener('pointerup', () => drag = null); wrap.addEventListener('pointercancel', () => drag = null);
+window.addEventListener('keydown', e => { keys[e.key] = true; if (e.key.startsWith('Arrow')) e.preventDefault(); });
+window.addEventListener('keyup', e => { keys[e.key] = false; });
+const clampOff = v => Math.max(-(W / 2 - 34), Math.min(W / 2 - 34, v));
+
+/* ---------------- UI helpers ---------------- */
+const $ = id => document.getElementById(id);
+function toast(html, cls = 'info', ms = 1800) {
+  const el = document.createElement('div'); el.className = 'toast ' + cls; el.innerHTML = html;
+  const box = $('toasts'); box.appendChild(el); while (box.children.length > 3) box.firstChild.remove();
+  setTimeout(() => { el.style.transition = 'opacity .3s'; el.style.opacity = 0; setTimeout(() => el.remove(), 320); }, ms);
+}
+const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
+const addScore = n => { G.score = Math.max(0, G.score + n); };
+function altitudeFt() {
+  const p = G.d / WORLD; if (G.touchdown) return 0;
+  if (p < .12) return Math.round(36000 * (p / .12));
+  if (p > .78) return Math.max(0, Math.round(36000 * (1 - (p - .78) / (RUNWAY.d / WORLD - .78))));
+  return 36000;
+}
+
+/* ---------------- Update ---------------- */
+function update(dt) {
+  G.t += dt;
+  if (keys.ArrowLeft || keys.a) G.target = clampOff(G.target - 420 * dt);
+  if (keys.ArrowRight || keys.d) G.target = clampOff(G.target + 420 * dt);
+  const jitter = G.turb > 0 ? Math.sin(G.t * 40) * 14 * G.turb : 0;
+  const prev = G.off; G.off += (G.target - G.off) * Math.min(1, dt * 7); G.vOff = (G.off - prev) / Math.max(dt, 1e-3);
+  G.turb = Math.max(0, G.turb - dt); G.hitCd = Math.max(0, G.hitCd - dt); G.shake = Math.max(0, G.shake - dt * 2.5);
+  if (G.touchdown) G.speed = Math.max(0, G.speed - CRUISE_SPEED * .75 * dt);
+  G.d += G.speed * dt;
+  const cl = corridorL(G.d); G.camL += (cl - G.camL) * Math.min(1, dt * 3);
+  const planeL = cl + G.off + jitter;
+
+  if (!G.touchdown && G.d > 60) {
+    G.onCourseOn = Math.abs(G.off) < 42;
+    if (G.onCourseOn) { G.onCourseAcc += dt * 20; const n = Math.floor(G.onCourseAcc); if (n) { G.onCourseAcc -= n; addScore(n); G.onCourse += n; } }
+  }
+  for (const p of G.pins) {
+    if (p.got) continue;
+    if (Math.abs(p.d - G.d) < 30 && Math.abs(corridorL(p.d) + p.off - planeL) < 34) {
+      p.got = true; p.popT = G.t; G.pinsGot++; addScore(300); buzz(25);
+      toast(`${p.icon} <b>+300</b> · ${p.name}<small>Demo reward: ${p.reward}</small>`, 'good', 2200);
+    }
+  }
+  for (const s of G.storms) {
+    s.curL = corridorL(s.d) + s.off + Math.sin(G.t * .9 + s.ph) * s.sway;
+    if (G.hitCd <= 0 && Math.hypot(s.d - G.d, s.curL - planeL) < s.r * .78 + 14) {
+      G.hitCd = 1.6; G.turb = 1.1; G.shake = 1; G.stormHits++; addScore(-200); buzz([40, 30, 40]);
+      toast('⛈️ <b>−200</b> · Turbulence! Steer around storm cells', 'bad');
+    }
+  }
+  updateTraffic(dt, planeL);
+  if (G.quizIdx < QUIZZES.length && G.d >= QUIZZES[G.quizIdx].d) { openQuiz(QUIZZES[G.quizIdx++]); return; }
+  if (!G.finalShown && G.d > RUNWAY.d - 900) { G.finalShown = true; toast('🛬 <b>Final approach</b> · Line up with the runway centerline', 'info', 2600); }
+  if (!G.touchdown && G.d >= RUNWAY.d + 30) {
+    G.touchdown = true; const err = Math.abs(planeL - RUNWAY.l); let pts, label;
+    if (err < 9) { pts = 1000; label = 'Butter-smooth'; } else if (err < 22) { pts = 600; label = 'Smooth'; }
+    else if (err < 36) { pts = 250; label = 'Firm'; } else { pts = 0; label = 'Off centerline'; }
+    G.landing = { pts, label }; addScore(pts); G.target = G.off;
+    toast(`🛬 <b>${label} landing</b> · +${pts}`, pts >= 600 ? 'good' : pts ? 'info' : 'bad', 2400);
+  }
+  if (G.touchdown && G.speed <= .5) { G.rolled += dt; if (G.rolled > .6) endGame(); }
+  updateHud();
+}
+function updateTraffic(dt, planeL) {
+  for (const a of G.traffic) {
+    if (a.state === 'wait' && G.d >= a.d0 && !G.touchdown) {
+      // spawn off-screen on one side, timed so its path crosses where you are now (plus a small offset)
+      a.state = 'live'; a.l = G.camL + a.side * (W / 2 + 260); a.vlx = -a.side * a.vl; a.vd = CRUISE_SPEED * a.k;
+      const aimL = planeL + a.aim, tCross = Math.abs(a.l - aimL) / a.vl;
+      a.d = G.d + (G.speed - a.vd) * tCross; a.minDist = 1e9; a.hit = false; a.t0 = G.t;
+      if (!G.trafficToast) { G.trafficToast = true; toast('⚠️ <b>Traffic!</b> · Crossing aircraft ahead. Steer clear', 'info', 2000); }
+    }
+    if (a.state !== 'live') continue;
+    a.l += a.vlx * dt; a.d += a.vd * dt;
+    const dist = Math.hypot(a.d - G.d, a.l - planeL); a.minDist = Math.min(a.minDist, dist);
+    if (!a.hit && dist < 30) {
+      a.hit = true; G.trafficHits++; addScore(-250); G.shake = 1.2; G.turb = .9; buzz([60, 40, 60]);
+      toast('✈️ <b>−250</b> · Traffic conflict! Climb, climb!', 'bad', 1800);
+    }
+    const [sx, sy] = scr(a.d, a.l);
+    if (sy > H + 90 || sy < -400 || (a.vlx > 0 && sx > W + 220) || (a.vlx < 0 && sx < -220)) {
+      a.state = 'gone';
+      if (!a.hit) { G.trafficAvoided++; if (a.minDist < 95) { addScore(50); toast('✈️ <b>+50</b> · Close call. Nice avoid!', 'good', 1200); } }
+    }
+  }
+}
+function updateHud() {
+  $('hScore').textContent = G.score.toLocaleString('en-US'); $('hPins').textContent = G.pinsGot;
+  const a = altitudeFt(); $('hAlt').textContent = a >= 18000 ? 'FL' + String(Math.round(a / 100)).padStart(3, '0') : a.toLocaleString('en-US') + ' ft';
+  const p = Math.min(1, G.d / (RUNWAY.d + 30)); $('progfill').style.width = (p * 100) + '%';
+  $('progplane').style.left = `calc(46px + (100% - 92px) * ${p})`;
+}
+
+/* ---------------- Quiz ---------------- */
+let last = performance.now();
+function openQuiz(Q) {
+  G.state = 'quiz'; drag = null;
+  $('quizTitle').textContent = Q.title; $('quizText').innerHTML = Q.text;
+  const art = $('quizArt');
+  art.innerHTML = Q.art === 'photo' ? `<img src="${Q.photo}" alt="A real snake with a diamond-shaped head"><div class="credit" id="photoCredit"></div>` : Q.art === 'snake' ? SNAKE_SVG : '';
+  art.style.display = Q.art ? 'block' : 'none';
+  const ex = $('quizExplain'); ex.style.display = 'none'; ex.innerHTML = '';
+  const box = $('quizOpts'); box.innerHTML = ''; const t0 = performance.now(), LIMIT = 8000; let done = false;
+  const finish = (choice, btn) => {
+    if (done) return; done = true; const right = choice === Q.answer;
+    [...box.children].forEach(b => { if (b.dataset.v === Q.answer) b.classList.add('right'); });
+    if (btn && !right) btn.classList.add('wrong');
+    const secs = (performance.now() - t0) / 1000; const pts = right ? 500 + (secs < 4 ? 200 : 0) : 0;
+    G.quizRes.push({ right, pts }); addScore(pts);
+    if (Q.photoCredit && $('photoCredit')) $('photoCredit').textContent = Q.photoCredit;   // revealed after answering so it doesn't give the answer away
+    if (Q.explain) { ex.innerHTML = Q.explain; ex.style.display = 'block'; $('quizTimer').style.visibility = 'hidden'; }
+    setTimeout(() => { $('quizTimer').style.visibility = '';
+      $('quizOv').style.display = 'none';
+      toast(right ? `✅ <b>${Q.answer}!</b> +${pts}${pts > 500 ? ' (fast answer bonus)' : ''}` : (choice ? `❌ It was <b>${Q.answer}</b>` : `⏱️ Time's up — it was <b>${Q.answer}</b>`), right ? 'good' : 'bad', 2200);
+      G.state = 'fly'; last = performance.now();
+    }, Q.explain ? 4200 : 900);
+  };
+  Q.options.forEach(o => { const b = document.createElement('button'); b.className = 'opt'; b.textContent = o; b.dataset.v = o;
+    b.onclick = ev => { ev.stopPropagation(); finish(o, b); }; box.appendChild(b); });
+  $('quizOv').style.display = 'flex';
+  (function tick() { if (done) return; const f = 1 - (performance.now() - t0) / LIMIT; $('quizBar').style.width = Math.max(0, f * 100) + '%';
+    if (f <= 0) finish(null, null); else requestAnimationFrame(tick); })();
+}
+
+/* ---------------- Drawing ---------------- */
+const PLANE_Y = () => H * .70;
+const scr = (d, l) => [W / 2 + (l - G.camL), PLANE_Y() - (d - G.d)];
+const visible = (y, pad = 120) => y > -pad && y < H + pad;
+function path(pts, color, width) {
+  ctx.strokeStyle = color; ctx.lineWidth = width; ctx.beginPath();
+  pts.forEach(([d, l], i) => { const [x, y] = scr(d, l); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.stroke();
+}
+function label(t, x, y, size, color, weight = '600', halo = 'rgba(255,255,255,.75)') {
+  ctx.font = `${weight} ${size}px -apple-system, Segoe UI, Roboto, sans-serif`; ctx.textAlign = 'center';
+  ctx.lineWidth = 3; ctx.strokeStyle = halo; ctx.strokeText(t, x, y); ctx.fillStyle = color; ctx.fillText(t, x, y);
+}
+
+function drawGround() {
+  ctx.fillStyle = PAL.base; ctx.fillRect(0, 0, W, H);
+  ctx.globalAlpha = .75;
+  for (const p of PATCHES) { const [x, y] = scr(p.d, p.l); if (!visible(y, 90) || x < -100 || x > W + 100) continue;
+    ctx.save(); ctx.translate(x, y); ctx.rotate(p.a); ctx.fillStyle = p.c; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); ctx.restore(); }
+  ctx.globalAlpha = 1;
+  // water bodies
+  for (const poly of WATER) {
+    ctx.beginPath(); poly.forEach(([d, l], i) => { const [x, y] = scr(d, l); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.closePath();
+    ctx.fillStyle = '#4f97cf'; ctx.fill(); ctx.strokeStyle = '#9fd0f0'; ctx.lineWidth = 3; ctx.stroke();
+  }
+  // islands (ocean routes)
+  for (const poly of LAND) {
+    ctx.beginPath(); poly.forEach(([d, l], i) => { const [x, y] = scr(d, l); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.closePath();
+    ctx.fillStyle = '#e9d8a6'; ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.lineWidth = 4; ctx.stroke();
+    ctx.save(); ctx.clip(); ctx.lineWidth = 14; ctx.strokeStyle = '#e9d8a6'; ctx.fillStyle = PAL.land; ctx.fill(); ctx.restore();
+    ctx.beginPath(); poly.forEach(([d, l], i) => { const [x, y] = scr(d, l); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.closePath();
+    ctx.strokeStyle = '#e9d8a6'; ctx.lineWidth = 5; ctx.stroke();
+  }
+  // ships
+  for (const [d, l] of SHIPS) { const [x, y] = scr(d, l); if (!visible(y, 40)) continue; drawShip(x, y); }
+  // regions
+  for (const g of REGIONS) { if (g.kind === 'sea') continue; const [x, y] = scr(g.d, g.l); if (!visible(y, g.r + 40)) continue;
+    ctx.fillStyle = { heath: 'rgba(170,120,170,.28)', mtn: 'rgba(90,100,80,.28)', forest: 'rgba(40,100,50,.25)', wetland: 'rgba(60,140,120,.28)', desert: 'rgba(200,150,90,.28)' }[g.kind];
+    ctx.beginPath(); ctx.ellipse(x, y, g.r, g.r * .8, 0, 0, Math.PI * 2); ctx.fill(); }
+  for (const t of TREES) { const [x, y] = scr(t.d, t.l); if (!visible(y, 30) || x < -30 || x > W + 30) continue; drawTree(t, x, y); }
+  // rivers + highway
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  for (const r of RIVERS) path(r, '#5aa7dc', 6); for (const r of RIVERS) path(r, '#7cc0ec', 2.5);
+  for (const rd of ROADS) { path(rd, 'rgba(255,255,255,.75)', 5); path(rd, 'rgba(120,120,120,.55)', 2.5); }
+  for (const g of REGIONS) { const [x, y] = scr(g.d, g.l); if (!visible(y, 20)) continue;
+    if (g.kind === 'sea') label(g.name, x, y, 15, 'rgba(225,240,255,.85)', 'italic 700', 'rgba(30,80,130,.6)');
+    else label(g.name, x, y + 4, 11, 'rgba(30,40,30,.78)', 'italic 600'); }
+  for (const c of CITIES) { const [x, y] = scr(c.d, c.l); if (!visible(y, 60) || x < -80 || x > W + 80) continue;
+    const r = c.big ? 24 : 13; ctx.fillStyle = PAL.city[0]; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+    ctx.fillStyle = PAL.city[1]; for (let i = 0; i < (c.big ? 9 : 4); i++) { const a = i * 2.4, rr = r * .55; ctx.fillRect(x + Math.cos(a) * rr - 4, y + Math.sin(a) * rr - 3, 8, 6); }
+    label(c.name, x, y + r + 13, c.big ? 14 : 12, '#1d2b1d', '700'); }
+  for (const q of QUIZZES) { if (q.sprite !== 'snake') continue; const [x, y] = scr(q.sd, corridorL(q.sd) + 70); if (visible(y, 60)) drawSnake(x, y); }
+}
+function drawSnake(x, y) {
+  const t = G.t * 4, n = 16, pts = [];
+  for (let i = 0; i <= n; i++) { const u = i / n; pts.push([x - 34 + u * 62, y + Math.sin(u * 7 - t) * 7 * (0.4 + u * .6)]); }
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  for (const [c, w] of [['#6b4a22', 9], ['#c9a064', 6]]) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); pts.forEach(([px, py], i) => i ? ctx.lineTo(px, py) : ctx.moveTo(px, py)); ctx.stroke(); }
+  ctx.fillStyle = '#6b4a22'; for (let i = 2; i < n; i += 3) { const [px, py] = pts[i]; ctx.beginPath(); ctx.moveTo(px - 3, py); ctx.lineTo(px, py - 3); ctx.lineTo(px + 3, py); ctx.lineTo(px, py + 3); ctx.fill(); }
+  const [hx, hy] = pts[n]; ctx.fillStyle = '#a37a42'; ctx.strokeStyle = '#5e4120'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(hx - 2, hy); ctx.lineTo(hx + 6, hy - 6); ctx.lineTo(hx + 15, hy); ctx.lineTo(hx + 6, hy + 6); ctx.closePath(); ctx.fill(); ctx.stroke();
+  if (Math.sin(G.t * 6) > 0) { ctx.strokeStyle = '#d3293a'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(hx + 15, hy); ctx.lineTo(hx + 21, hy); ctx.lineTo(hx + 24, hy - 3); ctx.moveTo(hx + 21, hy); ctx.lineTo(hx + 24, hy + 3); ctx.stroke(); }
+  ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(hx + 8, hy - 2, 1.4, 0, 7); ctx.fill();
+}
+function drawShip(x, y) {
+  ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x - 3, y + 14); ctx.lineTo(x - 12, y + 46); ctx.moveTo(x + 3, y + 14); ctx.lineTo(x + 12, y + 46); ctx.stroke();
+  ctx.fillStyle = '#7a2e2e'; ctx.beginPath(); ctx.moveTo(x, y - 20); ctx.lineTo(x + 6, y - 12); ctx.lineTo(x + 6, y + 14); ctx.lineTo(x - 6, y + 14); ctx.lineTo(x - 6, y - 12); ctx.closePath(); ctx.fill();
+  const cols = ['#e8a33d', '#3d7fe8', '#e85d3d', '#5fbf6a']; for (let i = 0; i < 5; i++) { ctx.fillStyle = cols[i % 4]; ctx.fillRect(x - 4.5, y - 10 + i * 4.4, 9, 3.6); }
+  ctx.fillStyle = '#f2f2f2'; ctx.fillRect(x - 4.5, y + 9, 9, 4);
+}
+function drawTree(t, x, y) {
+  const s = t.s;
+  if (t.kind === 'mtn') { ctx.fillStyle = '#7d8c6a'; ctx.beginPath(); ctx.moveTo(x, y - 14 * s); ctx.lineTo(x + 12 * s, y + 8 * s); ctx.lineTo(x - 12 * s, y + 8 * s); ctx.fill();
+    ctx.fillStyle = '#eef2e6'; ctx.beginPath(); ctx.moveTo(x, y - 14 * s); ctx.lineTo(x + 4 * s, y - 7 * s); ctx.lineTo(x - 4 * s, y - 7 * s); ctx.fill(); }
+  else if (t.kind === 'heath') { ctx.fillStyle = '#b48cc0'; ctx.beginPath(); ctx.arc(x, y, 5 * s, 0, 7); ctx.fill(); }
+  else if (t.kind === 'wetland') { ctx.strokeStyle = '#3f8f6f'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x - 4 * s, y); ctx.lineTo(x - 2 * s, y - 8 * s); ctx.moveTo(x, y); ctx.lineTo(x, y - 10 * s); ctx.moveTo(x + 4 * s, y); ctx.lineTo(x + 2 * s, y - 8 * s); ctx.stroke(); }
+  else if (t.kind === 'desert') { if (s > 1.1) { ctx.strokeStyle = '#5f8a4a'; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x, y + 6); ctx.lineTo(x, y - 9);
+      ctx.moveTo(x, y - 1); ctx.lineTo(x - 5, y - 1); ctx.lineTo(x - 5, y - 6); ctx.moveTo(x, y - 3); ctx.lineTo(x + 5, y - 3); ctx.lineTo(x + 5, y - 8); ctx.stroke(); }
+    else { ctx.strokeStyle = 'rgba(160,115,60,.55)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y + 6 * s, 10 * s, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke(); } }
+  else { ctx.fillStyle = '#3f7d44'; ctx.beginPath(); ctx.arc(x, y, 7 * s, 0, 7); ctx.fill(); }
+}
+function drawRunway() {
+  const [x, y] = scr(RUNWAY.d, RUNWAY.l); if (!visible(y, 400)) return;
+  ctx.fillStyle = '#b9bcb5'; ctx.fillRect(x - 70, y - RUNWAY.len - 30, 140, RUNWAY.len + 60);
+  ctx.fillStyle = '#d0d2cc'; ctx.fillRect(x + 32, y - RUNWAY.len + 20, 34, RUNWAY.len - 50);
+  ctx.fillStyle = '#3b3f44'; ctx.fillRect(x - RUNWAY.w / 2, y - RUNWAY.len, RUNWAY.w, RUNWAY.len);
+  ctx.fillStyle = '#fff'; for (let i = 0; i < 6; i++) ctx.fillRect(x - RUNWAY.w / 2 + 3 + i * 3.6, y - 12, 2, 10);
+  for (let yy = y - 22; yy > y - RUNWAY.len + 10; yy -= 16) ctx.fillRect(x - 1, yy - 7, 2, 8);
+  ctx.fillRect(x - 9, y - 40, 4, 12); ctx.fillRect(x + 5, y - 40, 4, 12);
+  ctx.strokeStyle = 'rgba(255,230,120,.9)'; ctx.setLineDash([4, 8]); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x, y + 4); ctx.lineTo(x, y + 520); ctx.stroke(); ctx.setLineDash([]);
+  label(RT.airport, x, y - RUNWAY.len - 40, 13, '#10243b', '800');
+}
+function drawCorridor() {
+  const pts = []; for (let dy = -60; dy <= H + 60; dy += 12) { const d = G.d + (PLANE_Y() - dy); if (d > RUNWAY.d) continue; pts.push(scr(d, corridorL(d))); }
+  if (pts.length < 2) return; ctx.setLineDash([10, 9]);
+  for (const [c, w] of [['rgba(255,255,255,.7)', 5], ['rgba(31,111,235,.9)', 3]]) {
+    ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke(); }
+  ctx.setLineDash([]);
+}
+function drawPins() {
+  for (const p of G.pins) {
+    const [x, y] = scr(p.d, corridorL(p.d) + p.off); if (!visible(y, 60)) continue;
+    if (p.got) { const k = G.t - (p.popT || 0); if (k < .6) { ctx.globalAlpha = 1 - k / .6; ctx.strokeStyle = '#34d399'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(x, y, 18 + k * 60, 0, 7); ctx.stroke(); ctx.globalAlpha = 1; } continue; }
+    const bob = Math.sin(G.t * 3 + p.d) * 3;
+    ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.beginPath(); ctx.ellipse(x, y + 18, 12, 4, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = '#ff4d6d'; ctx.beginPath(); ctx.arc(x, y - 6 + bob, 19, Math.PI * .85, Math.PI * .15); ctx.lineTo(x, y + 16 + bob); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x, y - 6 + bob, 14, 0, 7); ctx.fill();
+    ctx.font = '17px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(p.icon, x, y - 5 + bob); ctx.textBaseline = 'alphabetic';
+    label(p.name, x, y - 32 + bob, 11, '#7a1030', '700');
+  }
+}
+function drawStorms() {
+  for (const s of G.storms) {
+    const [x, y] = scr(s.d, s.curL ?? (corridorL(s.d) + s.off)); if (!visible(y, s.r + 40)) continue;
+    const g = ctx.createRadialGradient(x, y, s.r * .2, x, y, s.r);
+    g.addColorStop(0, 'rgba(60,60,85,.92)'); g.addColorStop(.7, 'rgba(85,85,110,.75)'); g.addColorStop(1, 'rgba(110,110,130,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, s.r, 0, 7); ctx.fill();
+    for (let i = 0; i < 5; i++) { const a = i * 1.26 + G.t * .4; ctx.fillStyle = 'rgba(70,70,95,.55)'; ctx.beginPath(); ctx.arc(x + Math.cos(a) * s.r * .5, y + Math.sin(a) * s.r * .45, s.r * .42, 0, 7); ctx.fill(); }
+    if (Math.sin(G.t * 7 + s.ph * 3) > .86) { ctx.strokeStyle = '#ffe066'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x - 6, y - 16); ctx.lineTo(x + 4, y - 2); ctx.lineTo(x - 3, y + 2); ctx.lineTo(x + 7, y + 18); ctx.stroke(); }
+  }
+}
+function drawTraffic() {
+  const px = W / 2 + (corridorL(G.d) - G.camL) + G.off, py = PLANE_Y();
+  for (const a of G.traffic) {
+    if (a.state !== 'live') continue;
+    const [x, y] = scr(a.d, a.l);
+    if (x < -10 || x > W + 10) {                       // off-screen: amber TCAS-style edge warning
+      if (y < -40 || y > H + 40) continue;
+      const ex = x < 0 ? 14 : W - 14, dir = x < 0 ? 1 : -1, blink = Math.sin(G.t * 14) > -.2;
+      if (!blink) continue;
+      ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.moveTo(ex - dir * 8, y - 12); ctx.lineTo(ex + dir * 6, y); ctx.lineTo(ex - dir * 8, y + 12); ctx.closePath(); ctx.fill();
+      label('TRAFFIC', ex + dir * 34, y + 4, 11, '#7c4a03', '800', 'rgba(255,240,200,.9)');
+      continue;
+    }
+    const heading = Math.atan2(a.vlx, a.vd);           // nose direction (screen up = forward)
+    ctx.save(); ctx.translate(x + 26, y + 30); ctx.rotate(heading); ctx.scale(.72, .72); ctx.fillStyle = 'rgba(0,0,0,.2)'; planePath(); ctx.fill(); ctx.restore();
+    ctx.save(); ctx.translate(x, y); ctx.rotate(heading); ctx.scale(.8, .8);
+    ctx.fillStyle = '#d7dbe1'; ctx.strokeStyle = '#3a3f47'; ctx.lineWidth = 1.4; planePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#f97316'; ctx.fillRect(-2.2, -20, 4.4, 34);
+    ctx.beginPath(); ctx.moveTo(-5, 24); ctx.lineTo(0, 15); ctx.lineTo(5, 24); ctx.closePath(); ctx.fill();
+    ctx.restore();
+    // TCAS symbol: amber circle = traffic advisory, red square = resolution advisory (too close)
+    const dist = Math.hypot(x - px, y - py), sx = x + 30, sy = y - 26;
+    if (dist < 80) { ctx.fillStyle = '#ef4444'; ctx.fillRect(sx - 7, sy - 7, 14, 14); }
+    else if (dist < 190) { ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.arc(sx, sy, 7, 0, 7); ctx.fill(); }
+    else { ctx.strokeStyle = '#e5e7eb'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(sx, sy - 8); ctx.lineTo(sx + 7, sy); ctx.lineTo(sx, sy + 8); ctx.lineTo(sx - 7, sy); ctx.closePath(); ctx.stroke(); }
+  }
+}
+function drawClouds(layer) {
+  for (const c of G.clouds) { if ((c.s > 1.1) !== (layer === 'top')) continue;
+    const y = ((c.y + G.d * c.v) % (H + 300)) - 150, x = W / 2 + c.x - (G.camL * c.v * .15) % 400;
+    ctx.fillStyle = layer === 'top' ? 'rgba(255,255,255,.55)' : 'rgba(255,255,255,.35)';
+    for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.arc(x + (i - 1.5) * 18 * c.s, y + (i % 2) * 8 * c.s, 20 * c.s, 0, 7); ctx.fill(); } }
+}
+function planePath() {
+  ctx.beginPath(); ctx.moveTo(0, -30); ctx.quadraticCurveTo(5, -26, 5, -16); ctx.lineTo(5, -6); ctx.lineTo(34, 6); ctx.lineTo(34, 11); ctx.lineTo(5, 6); ctx.lineTo(4, 20);
+  ctx.lineTo(13, 27); ctx.lineTo(13, 30); ctx.lineTo(0, 27); ctx.lineTo(-13, 30); ctx.lineTo(-13, 27); ctx.lineTo(-4, 20); ctx.lineTo(-5, 6); ctx.lineTo(-34, 11);
+  ctx.lineTo(-34, 6); ctx.lineTo(-5, -6); ctx.lineTo(-5, -16); ctx.quadraticCurveTo(-5, -26, 0, -30); ctx.closePath();
+}
+function drawPlane() {
+  const alt = altitudeFt() / 36000, turb = G.turb > 0 ? Math.sin(G.t * 40) * 14 * G.turb : 0;
+  const x = W / 2 + (corridorL(G.d) - G.camL) + G.off + turb, y = PLANE_Y();
+  const bank = Math.max(-.45, Math.min(.45, G.vOff / 700)), sc = .82 + alt * .28;
+  ctx.save(); ctx.translate(x + 10 + alt * 34, y + 14 + alt * 40); ctx.rotate(bank * .3); ctx.scale(sc * .9, sc * .9); ctx.fillStyle = 'rgba(0,0,0,.22)'; planePath(); ctx.fill(); ctx.restore();
+  ctx.save(); ctx.translate(x, y); ctx.rotate(bank * .3); ctx.scale(sc * (1 - Math.abs(bank) * .25), sc);
+  ctx.fillStyle = '#f5f8fc'; ctx.strokeStyle = '#2b3d55'; ctx.lineWidth = 1.4; planePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#1f6feb'; ctx.fillRect(-2.2, -20, 4.4, 34);
+  ctx.fillStyle = '#e63946'; ctx.beginPath(); ctx.moveTo(-5, 24); ctx.lineTo(0, 15); ctx.lineTo(5, 24); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#2b3d55'; ctx.beginPath(); ctx.ellipse(0, -24, 3, 4, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = '#9aa8ba'; ctx.fillRect(-15, -4, 5, 9); ctx.fillRect(10, -4, 5, 9); ctx.restore();
+  if (G.onCourseOn && !G.touchdown && G.state === 'fly') { ctx.strokeStyle = 'rgba(52,211,153,.55)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, 36, 0, 7); ctx.stroke(); }
+}
+function drawCompass() {
+  const cx = W - 30, cy = H - 34; ctx.fillStyle = 'rgba(8,20,36,.75)'; ctx.beginPath(); ctx.arc(cx, cy, 19, 0, 7); ctx.fill();
+  const nx = R[1], ny = -F[1], len = Math.hypot(nx, ny), ux = nx / len, uy = ny / len;
+  ctx.lineWidth = 3; ctx.strokeStyle = '#ff6b6b'; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + ux * 7, cy + uy * 7); ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx - ux * 9, cy - uy * 9); ctx.stroke();
+  ctx.font = '700 10px sans-serif'; ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('N', cx + ux * 13, cy + uy * 13); ctx.textBaseline = 'alphabetic';
+}
+function render() {
+  ctx.save(); if (G.shake > 0) ctx.translate((Math.random() - .5) * 10 * G.shake, (Math.random() - .5) * 10 * G.shake);
+  drawGround(); drawRunway(); drawCorridor(); drawClouds('low'); drawPins(); drawStorms(); drawTraffic(); drawPlane(); drawClouds('top'); ctx.restore();
+  const a = altitudeFt() / 36000; if (a > .05) { const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, `rgba(180,215,245,${.35 * a})`); g.addColorStop(.25, 'rgba(180,215,245,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
+  drawCompass();
+}
+
+/* ---------------- Loop ---------------- */
+function frame(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  if (G.state === 'fly') update(dt);
+  else if (G.state === 'ready') { G.t += dt; G.d = (G.d + dt * 25) % 900; G.camL = corridorL(G.d); }   // gentle drift behind menu
+  render(); requestAnimationFrame(frame);
+}
+
+/* ---------------- Menus ---------------- */
+const todayIdx = Math.floor(Date.now() / 86400000) % ROUTES.length;
+function buildMenu() {
+  const list = $('routeList'); list.innerHTML = '';
+  const order = [todayIdx, ...ROUTES.map((_, i) => i).filter(i => i !== todayIdx)];
+  for (const i of order) {
+    const r = ROUTES[i], best = store.get('best_' + r.id, 0);
+    const b = document.createElement('button'); b.className = 'rbtn' + (i === todayIdx ? ' today' : '');
+    b.innerHTML = `${i === todayIdx ? '<span class="badge">TODAY\'S FLIGHT</span>' : ''}
+      <div><div class="codes">${r.from.code}<i>✈</i>${r.to.code}</div><div class="cities">${r.from.city} → ${r.to.city}</div></div>
+      <div class="best">Best<b>${best ? best.toLocaleString('en-US') : '—'}</b></div>`;
+    b.onclick = e => { e.stopPropagation(); startFlight(r); };
+    list.appendChild(b);
+  }
+  const n = store.get('flights', 0);
+  $('startMeta').textContent = (n ? `Flights flown: ${n} · ` : '') + 'Sponsors shown are fictional demos';
+}
+function showMenu() { setupRoute(ROUTES[todayIdx]); newGame(); buildMenu(); $('hud').style.display = 'none'; $('startOv').style.display = 'flex'; }
+function startFlight(r) {
+  setupRoute(r); newGame(); G.state = 'fly'; last = performance.now();
+  $('hFrom').textContent = r.from.code; $('hTo').textContent = r.to.code;
+  $('startOv').style.display = 'none'; $('endOv').style.display = 'none'; $('hud').style.display = 'block'; $('instr').style.display = 'block';
+  toast(`🛫 Cleared for takeoff · ${r.from.code} → ${r.to.code}`, 'info', 1800);
+}
+$('againBtn').onclick = e => { e.stopPropagation(); startFlight(RT); };
+$('routesBtn').onclick = e => { e.stopPropagation(); $('endOv').style.display = 'none'; showMenu(); };
+
+const rankFor = s => s >= 3400 ? 'Captain' : s >= 2600 ? 'First Officer' : s >= 1600 ? 'Second Officer' : 'Cadet';
+let shareText = '';
+function endGame() {
+  G.state = 'done'; $('hud').style.display = 'none';
+  const flights = store.get('flights', 0) + 1; store.set('flights', flights);
+  const key = 'best_' + RT.id, prevBest = store.get(key, 0), isBest = G.score > prevBest; if (isBest) store.set(key, G.score);
+  const rank = rankFor(G.score);
+  $('cardImg').src = buildCard(rank, isBest && prevBest > 0);
+  shareText = `✈️ I scored ${G.score.toLocaleString('en-US')} flying ${RT.from.city} → ${RT.to.city} in AeroQuest. Rank: ${rank}. ` +
+    `📍 ${G.pinsGot}/5 pins · 🛬 ${G.landing ? G.landing.label : '—'} landing. Can you beat it?`;
+  $('shareNote').textContent = ''; $('endOv').style.display = 'flex';
+}
+function quizSummary() {
+  const r = G.quizRes; if (!r.length) return '—'; const ok = r.filter(q => q.right).length, pts = r.reduce((a, q) => a + q.pts, 0);
+  return r.length === 1 ? (ok ? `Correct (+${pts})` : 'Missed') : `${ok} / ${r.length} correct (+${pts})`;
+}
+function buildCard(rank, newBest) {
+  const c = document.createElement('canvas'); c.width = 1080; c.height = 1350; const x = c.getContext('2d');
+  const g = x.createLinearGradient(0, 0, 0, 1350); g.addColorStop(0, '#0d2a4a'); g.addColorStop(1, '#061322'); x.fillStyle = g; x.fillRect(0, 0, 1080, 1350);
+  x.strokeStyle = 'rgba(56,189,248,.5)'; x.lineWidth = 6; x.setLineDash([22, 18]); x.beginPath(); x.moveTo(170, 330); x.bezierCurveTo(420, 230, 660, 430, 910, 330); x.stroke(); x.setLineDash([]);
+  x.fillStyle = '#fff'; x.font = '800 54px sans-serif'; x.textAlign = 'left'; x.fillText('AeroQuest', 80, 130);
+  x.fillStyle = '#38bdf8'; x.fillText(' USA', 80 + x.measureText('AeroQuest').width, 130);
+  x.font = '500 30px sans-serif'; x.fillStyle = '#9fc3e6'; x.fillText('Can you beat my flight?', 80, 178);
+  x.font = '800 88px sans-serif'; x.fillStyle = '#fff'; x.textAlign = 'center'; x.fillText(RT.from.code, 170, 430); x.fillText(RT.to.code, 910, 430);
+  x.font = '500 28px sans-serif'; x.fillStyle = '#9fc3e6'; x.fillText(RT.from.city, 170, 474); x.fillText(RT.to.city, 910, 474);
+  x.font = '64px sans-serif'; x.fillText('✈️', 540, 345);
+  x.font = '600 34px sans-serif'; x.fillStyle = '#9fc3e6'; x.fillText('SCORE', 540, 600);
+  x.font = '900 190px sans-serif'; x.fillStyle = '#fff'; x.fillText(G.score.toLocaleString('en-US'), 540, 770);
+  x.fillStyle = '#fbbf24'; x.font = '800 54px sans-serif'; x.fillText('★ ' + rank + (newBest ? '  ·  New best!' : ''), 540, 860);
+  const rows = [['📍 Pins collected', `${G.pinsGot} / 5`], [G.quizRes.length > 1 ? '🧠 Quizzes' : '🏛️ Landmark quiz', quizSummary()],
+    ['🛬 Landing', G.landing ? `${G.landing.label} (+${G.landing.pts})` : '—'], ['⛈️ Storm hits', String(G.stormHits)], ['✈️ Traffic avoided', `${G.trafficAvoided} / ${G.traffic.length}`], ['🧭 On-course bonus', '+' + G.onCourse]];
+  rows.forEach((r, i) => { const yy = 936 + i * 60; x.textAlign = 'left'; x.fillStyle = 'rgba(255,255,255,.06)'; x.fillRect(80, yy - 44, 920, 58);
+    x.font = '500 34px sans-serif'; x.fillStyle = '#cfe0f1'; x.fillText(r[0], 106, yy); x.textAlign = 'right'; x.font = '700 34px sans-serif'; x.fillStyle = '#fff'; x.fillText(r[1], 974, yy); });
+  x.textAlign = 'center'; x.font = '700 38px sans-serif'; x.fillStyle = '#38bdf8'; x.fillText('Play free · ' + (location.hostname && !location.hostname.includes('claude') ? location.hostname : 'AeroQuest'), 540, 1310);
+  return c.toDataURL('image/png');
+}
+$('shareBtn').onclick = async e => {
+  e.stopPropagation(); const note = $('shareNote'); const link = /^https?:/.test(location.href) && !location.hostname.includes('claude') ? ' ' + location.origin : '';
+  try {
+    if (navigator.share) {
+      const blob = await (await fetch($('cardImg').src)).blob(); const file = new File([blob], 'aeroquest-score.png', { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], text: shareText + link }); note.textContent = 'Shared!'; return; }
+      await navigator.share({ text: shareText + link }); note.textContent = 'Shared!'; return;
+    }
+  } catch (err) { if (err && err.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(shareText + link); note.textContent = 'Score text copied. Long-press (or right-click) the card to save the image.'; }
+  catch (err) { note.textContent = 'Long-press (or right-click) the card to save it, then post it with your score.'; }
+};
+
+/* ---------------- Boot ---------------- */
+ROUTES.forEach(r => r.quizzes.forEach(q => { if (q.photo) { const i = new Image(); i.src = q.photo; } }));
+showMenu(); requestAnimationFrame(frame);
+if ('serviceWorker' in navigator && location.protocol === 'https:' && !location.hostname.includes('claude')) {
+  try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
+}
+})();
+</script>
+</body>
+</html>
