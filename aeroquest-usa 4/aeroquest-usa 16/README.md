@@ -71,16 +71,36 @@ Each phone remembers its own flight count and best scores. When you test with 50
 CC0 and public domain mean no permission or credit is legally required. The credits are listed here as good practice.
 
 ## Flyover bonuses
-Each route has 5 Xilton Hotels (+400 each), one 86 Gas (+350) and one Xop Golf (+300, or +700 for a bullseye), plus +500 for hitting a hotel, the gas station and the golf course in one flight.
+**Xilton Hotels (+400 each) sit on real cities** the airway passes over: big cities first (Omaha, St. Louis, Frankfurt, Atlantic City...), then smaller real towns, up to 5 per route. The hotel's name shows above the badge and the city's name below it. A city only counts if the plane can reach it from the airway, so cities far off the route (Washington, Charleston) don't get one. Where a hotel lands on a pin, the gas station or the golf course, those step aside. Change the limits in `HOTEL_MAX`, `HOTEL_REACH` and `HOTEL_GAP`, or add towns to a route's `cities` list.
+Each route also has one 86 Gas (+350) and one Xop Golf (+300, or +700 for a bullseye), plus +500 for hitting a hotel, the gas station and the golf course in one flight.
 The New York → Miami route also has the **Xeders Canini** hospital flyover (+500), pinned to West Palm Beach on the final approach. Route-only flyovers live in that route's `flyovers:` list and use real map coordinates (`lat`, `lng`).
 Edit `FLYOVER_DEFS` in `index.html` to change names, points, rewards or positions (`f` = how far into the flight, `off` = how far left/right of the airway). To add or remove a hotel, add or delete a `{ ...HOTEL, f: .., off: .. }` line.
-Any Xilton Hotel whose badge would sit on water (ocean, bay or lake) automatically becomes a **Xoyal Xarribean** cruise ship (+400) instead.
+Out at sea, the old hotel spots that fall on water are **Xoyal Xarribean** cruise ships (+400) instead.
 **Restaurants.** The game finds restaurant spots on every route by itself. **Xed Lobster** (+350, cooked Maine lobster icon) sits on land right at the shoreline, so it shows up on the coastal routes (New York → Miami and Honolulu → Maui). **Burger Hut** (+250) sits inland, away from any water, so the inland routes get three of them. A route has up to 4 restaurants, they keep clear of the other badges, and the same route always gets the same spots. Change names, points or rewards in `LOBSTER` and `BURGER` in `index.html`; `RESTO_MAX` sets how many appear.
-**Lounge Sky by XEspress** (+300) sits beside the runway at every destination airport. Land on the runway (any landing except "Off centerline") and the plane rolls up to the lounge and gets in. Edit it in `LOUNGE`.
+**Lounge Sky by XEspress** (+300) sits on the extended centerline just in front of the runway at every destination airport, so the plane flies right over it while landing. Stay lined up with the centerline to collect it. Edit it in `LOUNGE`; `LOUNGE_BEFORE` sets how far before the runway it sits.
 The names "Xilton", "86", "Xop Golf", "Xeders Canini", "Xoyal Xarribean", "Xed Lobster", "Burger Hut" and "Lounge Sky by XEspress" are placeholders. Replace them with your own names or real sponsors who have signed on.
 
 ## Drones
 Drones come in ahead of you on the left or right and drift toward your plane. Steer around them: −250 if one clips you, +50 for a close dodge. Change them in `DRONE` and `DRONE_DEFS` in `index.html`.
+
+## Start page
+The game opens on a start page: a blue sky banner with the airplane flying a JFK → MIA route, the AeroQuest name, one line about the game and a big blue **Start** button that leads to the route list. In the investor demo it appears after "Choose a route & play". The banner's plane is drawn in the page (an SVG) to match the in-game plane.
+
+## Pilot sign-up (email)
+Right after Start, players see **Get your pilot wings**: an optional callsign, their email, and an unchecked box for daily-flight and sponsor emails. It sells three perks (scores kept on any phone, reward codes in one place, streak reminders). "Not now, fly as a guest" is always there, and after two skips the page stops appearing. Guests get a second ask on the end screen after a finished flight ("Save this 4,230 and your rewards to a pilot profile"), when they've just seen what they'd be saving. The callsign shows on the score card ("Pilot Maverick · Level 2"). The sponsor view counts how often the page was shown, sign-ups and skips.
+**Where the emails go:** until you set `EMAIL_URL` in `index.html`, sign-ups are kept only on the player's phone. Point it at a form service that accepts JSON (for example a free Formspree form or a Google Apps Script that writes to a Google Sheet) to collect them. Add a privacy policy link before launching publicly.
+
+## Flight school and steering hints
+- **Flight school** runs on a player's first flight (and any time from **🎓 How to fly** on the route menu). The plane slows down and a green box walks through three steps: drag right, drag left, then steer back onto the dashed airway. Skip is always there.
+- **Steering hints:** a fingerprint pulses on the airplane for 0.75 seconds to draw the eye, then a green fingertip swipes left or right with arrows and "Drag right ▶" / "◀ Drag left".
+- Hints appear during flight school, when a plane is on a collision course (Levels 1 and 2, pointing the safest way), and on Level 1 to point new pilots toward the next badge or back to the airway. Level 3 gives no hints, which is part of what makes Expert Test Pilot hard.
+
+## The airplane
+The player flies a futuristic blended-wing airliner: glossy white body, cyan-to-indigo leading edges, a wraparound cockpit visor, cabin windows, twin tail fins, two rear engines with a glowing exhaust, and red/green/white navigation lights. A soft green glow under it means you're on the airway. The progress bar at the top uses the same plane. Other airplanes crossing your path stay regular airliners. The drawing is `drawHero()` in `index.html`.
+
+## Crossing traffic and crashes
+Hitting another airplane is a mid-air collision: the flight ends right there, with no landing, lounge or daily bonus. Each crossing plane first shows an amber **TRAFFIC** arrow at the screen edge. If it's on a collision course the arrow turns red (**COLLISION!**), a "TRAFFIC, TRAFFIC" alert sounds, and the fix is to steer toward the side it's coming from so it passes in front of you. Passing close without touching still earns +50.
+Difficulty grows with the route level (`LEVELS` in `index.html`): Level 1 has 3 slow crossing planes, Level 2 has 5 faster ones, and Level 3 has 6 fast ones that aim ahead of where you're steering, so Expert Test Pilot takes real stick skill. `CRASH_DIST` sets how close counts as a collision.
 
 ## Ranks and levels
 Ranks by score: Cadet, Second Officer (2,200), First Officer (3,300), Captain (4,500) and **Expert Test Pilot (6,300)**. Change the numbers in `RANK_AT`.

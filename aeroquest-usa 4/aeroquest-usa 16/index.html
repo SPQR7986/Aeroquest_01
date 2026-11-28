@@ -29,7 +29,7 @@
   #progfill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: linear-gradient(90deg,#1f6feb,#38bdf8); opacity: .55; }
   #prog .lab { position: absolute; top: 3px; font-size: 11px; font-weight: 700; letter-spacing: .04em; }
   #prog .l { left: 10px; } #prog .r { right: 10px; }
-  #progplane { position: absolute; top: 1px; font-size: 14px; transform: translateX(-50%) rotate(90deg); }
+  #progplane { position: absolute; top: -1px; line-height: 0; transform: translateX(-50%) rotate(90deg); filter: drop-shadow(0 0 3px rgba(34,211,238,.6)); }
   #instr { position: absolute; left: 0; right: 0; bottom: 18px; text-align: center; font-size: 13px; opacity: .85;
     pointer-events: none; display: none; text-shadow: 0 1px 3px rgba(0,0,0,.8); }
 
@@ -122,6 +122,56 @@
   .cardbtn:focus-visible { outline: 3px solid #38bdf8; outline-offset: 2px; }
   .sharerow button.btn { margin-top: 8px; padding: 10px 6px; font-size: 14.5px; line-height: 1.2; }
   .sbrow.cur { border-color: #38bdf8; box-shadow: inset 0 0 0 1px #38bdf8; }
+  /* start page: banner with the airplane and a big blue Start button */
+  .overlay.splash { z-index: 30; padding: 0; background: radial-gradient(120% 80% at 50% 0%, #12345a 0%, #071a2e 60%, #040d18 100%); }
+  .splashcard { width: min(440px, 100%); padding: 22px 20px 26px; text-align: center; color: #fff; }
+  .banner { position: relative; height: 230px; border-radius: 22px; overflow: hidden; margin-bottom: 18px;
+    background: linear-gradient(180deg, #38bdf8 0%, #2563eb 55%, #1e3a8a 100%); box-shadow: 0 16px 40px rgba(0,0,0,.45), inset 0 0 0 1px rgba(255,255,255,.18); }
+  .banner .cloud { position: absolute; border-radius: 999px; background: rgba(255,255,255,.75); filter: blur(2px); animation: drift 14s linear infinite; }
+  .banner .c1 { width: 120px; height: 34px; top: 30px; left: -30px; }
+  .banner .c2 { width: 90px; height: 26px; top: 150px; left: 60%; animation-duration: 18s; opacity: .8; }
+  .banner .c3 { width: 70px; height: 20px; top: 95px; left: 20%; animation-duration: 22s; opacity: .6; }
+  @keyframes drift { from { transform: translateX(0); } to { transform: translateX(140px); } }
+  .banner .arc { position: absolute; inset: 20px 18px 30px; width: calc(100% - 36px); height: calc(100% - 50px); }
+  .bcode { position: absolute; font-weight: 900; font-size: 15px; letter-spacing: .06em; background: rgba(7,26,46,.55); padding: 3px 9px; border-radius: 8px; }
+  .bcode.b1 { left: 14px; bottom: 14px; } .bcode.b2 { right: 14px; top: 92px; }
+  .planewrap { position: absolute; left: 50%; top: 50%; width: 150px; height: 150px; transform: translate(-50%, -52%) rotate(38deg); animation: floaty 3.2s ease-in-out infinite; }
+  .heroSvg { width: 100%; height: 100%; filter: drop-shadow(10px 16px 10px rgba(7,26,46,.45)); position: relative; }
+  .contrail { position: absolute; left: 50%; top: 82%; width: 6px; height: 120px; transform: translateX(-50%); background: linear-gradient(rgba(255,255,255,.75), rgba(255,255,255,0)); border-radius: 6px; filter: blur(1px); }
+  .heroSvg .strobe { animation: strobe 1.1s steps(1) infinite; }
+  .heroSvg .flame { animation: flame .12s ease-in-out infinite alternate; transform-origin: 0 22px; }
+  @keyframes floaty { 0%, 100% { transform: translate(-50%, -52%) rotate(38deg); } 50% { transform: translate(-50%, -58%) rotate(36deg); } }
+  @keyframes strobe { 0% { opacity: 0; } 80% { opacity: 1; } }
+  @keyframes flame { from { transform: scaleY(.85); } to { transform: scaleY(1.1); } }
+  .stitle { font-size: 40px; margin: 0; letter-spacing: -.01em; }
+  .stag { color: #b9d3ec; font-size: 15px; line-height: 1.4; margin: 8px 6px 18px; }
+  .startbig { width: 100%; max-width: 320px; border: 0; border-radius: 16px; padding: 17px; font-size: 21px; font-weight: 900; letter-spacing: .02em; color: #fff; cursor: pointer;
+    background: linear-gradient(180deg, #3b82f6, #1d4ed8); box-shadow: 0 10px 28px rgba(37,99,235,.55), inset 0 1px 0 rgba(255,255,255,.3); animation: pulse 2s ease-in-out infinite; }
+  .startbig:active { transform: scale(.97); }
+  @keyframes pulse { 0%, 100% { box-shadow: 0 10px 28px rgba(37,99,235,.55), 0 0 0 0 rgba(59,130,246,.55); } 50% { box-shadow: 0 10px 28px rgba(37,99,235,.55), 0 0 0 12px rgba(59,130,246,0); } }
+  .ssmall { color: #7f9bb8; font-size: 12.5px; margin-top: 12px; }
+  @media (prefers-reduced-motion: reduce) { .planewrap, .banner .cloud, .startbig, .heroSvg .flame, .heroSvg .strobe { animation: none; } }
+  .pilotcard { padding-top: 10px; }
+  .pilotcard .wings { font-size: 46px; line-height: 1; margin-bottom: 4px; }
+  .ptitle { font-size: 28px; margin: 4px 0 2px; }
+  .psub { color: #b9d3ec; font-size: 14.5px; margin-bottom: 12px; }
+  .perks { list-style: none; padding: 0; margin: 0 0 14px; text-align: left; }
+  .perks li { display: flex; gap: 10px; align-items: flex-start; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); border-radius: 12px; padding: 9px 11px; margin-bottom: 7px; font-size: 13.5px; line-height: 1.35; color: #cfe0f1; }
+  .perks span { font-size: 19px; } .perks b { color: #fff; }
+  .pfield { display: block; text-align: left; font-size: 12.5px; color: #9fb7cf; margin-bottom: 9px; font-weight: 600; }
+  .pfield i { font-weight: 400; }
+  .pfield input { display: block; width: 100%; box-sizing: border-box; margin-top: 4px; padding: 13px 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,.22); background: #0b2540; color: #fff; font-size: 16px; }
+  .pfield input:focus { outline: 2px solid #3b82f6; border-color: transparent; }
+  .pcheck { display: flex; gap: 8px; align-items: center; text-align: left; font-size: 13px; color: #cfe0f1; margin: 4px 0 10px; }
+  .pcheck input { width: 18px; height: 18px; accent-color: #3b82f6; }
+  .perr { min-height: 16px; color: #fca5a5; font-size: 13px; margin-bottom: 6px; }
+  .endnote button { margin-left: 6px; border: 0; border-radius: 999px; padding: 4px 10px; background: #2563eb; color: #fff; font-weight: 800; cursor: pointer; font-size: 12px; }
+  #tutBox { display: none; position: absolute; top: 37%; left: 50%; transform: translateX(-50%); width: min(330px, 88vw); z-index: 6;
+    background: rgba(5,46,22,.9); border: 1.5px solid #22c55e; border-radius: 14px; padding: 10px 14px 12px; color: #ecfdf5; text-align: center;
+    font-size: 15.5px; line-height: 1.35; box-shadow: 0 8px 24px rgba(0,0,0,.35); pointer-events: auto; }
+  #tutBox .tstep { font-size: 11px; font-weight: 800; letter-spacing: .06em; color: #86efac; text-transform: uppercase; margin-bottom: 3px; }
+  #tutBox b { color: #bbf7d0; }
+  #tutSkip { margin-top: 8px; border: 1px solid rgba(187,247,208,.5); background: transparent; color: #bbf7d0; border-radius: 999px; padding: 4px 12px; font-size: 12px; font-weight: 700; cursor: pointer; }
   .chip.mute { pointer-events: auto; cursor: pointer; border: 0; font: inherit; color: inherit; }
   .linkbtn { display: block; margin: 10px auto 0; background: none; border: 0; color: #7dd3fc; font-size: 13px; font-weight: 700; cursor: pointer; text-decoration: underline; }
   .chal { display: none; margin: 0 0 10px; padding: 10px 12px; border-radius: 12px; background: rgba(239,68,68,.14); border: 1px solid rgba(248,113,113,.6); font-size: 13.5px; }
@@ -163,11 +213,65 @@
       <div class="chip" id="hAlt">FL000</div>
       <button class="chip mute" id="muteBtn" type="button" aria-label="Sound on or off">🔊</button>
     </div>
-    <div id="prog"><div id="progfill"></div><span class="lab l" id="hFrom">JFK</span><span class="lab r" id="hTo">MIA</span><span id="progplane">✈</span></div>
+    <div id="prog"><div id="progfill"></div><span class="lab l" id="hFrom">JFK</span><span class="lab r" id="hTo">MIA</span><span id="progplane"><svg viewBox="-40 -36 80 72" width="19" height="17" aria-hidden="true"><path d="M0-33C6-32 9-24 10.5-14L35 6Q38.5 8.5 36.5 11.5L14 11.5Q12.5 22 7 27.5L0 25-7 27.5Q-12.5 22-14 11.5L-36.5 11.5Q-38.5 8.5-35 6L-10.5-14C-9-24-6-32 0-33Z" fill="#fff"/><path d="M11.5-11.5L33.5 7M-11.5-11.5L-33.5 7" stroke="#22d3ee" stroke-width="4" stroke-linecap="round"/></svg></span></div>
   </div>
   <div id="toasts"></div>
   <div id="instr">Drag left / right anywhere to steer</div>
+  <div id="tutBox"><div class="tstep"><span id="tutStep">1 / 3</span> · Flight school</div><div id="tutText"></div><button id="tutSkip" type="button">Skip</button></div>
 
+  <div class="overlay splash" id="splashOv">
+    <div class="splashcard">
+      <div class="banner">
+        <div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div>
+        <svg class="arc" viewBox="0 0 300 120" preserveAspectRatio="none" aria-hidden="true"><path d="M20 105 Q150 -20 280 60" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="2.5" stroke-dasharray="7 7"/></svg>
+        <span class="bcode b1">JFK</span><span class="bcode b2">MIA</span>
+        <div class="planewrap"><div class="contrail"></div><svg class="heroSvg" viewBox="-46 -44 92 88" aria-hidden="true">
+          <defs>
+            <linearGradient id="spBody" x1="0" x2="1"><stop offset="0" stop-color="#c3cfdc"/><stop offset=".3" stop-color="#f3f7fc"/><stop offset=".5" stop-color="#fff"/><stop offset=".7" stop-color="#f3f7fc"/><stop offset="1" stop-color="#c3cfdc"/></linearGradient>
+            <linearGradient id="spEdge" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#6366f1"/></linearGradient>
+            <linearGradient id="spVisor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f172a"/><stop offset=".55" stop-color="#1e3a8a"/><stop offset="1" stop-color="#38bdf8"/></linearGradient>
+            <linearGradient id="spFlame" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e0f2fe"/><stop offset="1" stop-color="#38bdf8" stop-opacity="0"/></linearGradient>
+          </defs>
+          <path class="flame" d="M2.5 22 L4.6 36 L6.7 22 Z M-6.7 22 L-4.6 36 L-2.5 22 Z" fill="url(#spFlame)"/>
+          <path d="M0-33C6-32 9-24 10.5-14L35 6Q38.5 8.5 36.5 11.5L14 11.5Q12.5 22 7 27.5L0 25-7 27.5Q-12.5 22-14 11.5L-36.5 11.5Q-38.5 8.5-35 6L-10.5-14C-9-24-6-32 0-33Z" fill="url(#spBody)" stroke="rgba(30,41,59,.55)" stroke-width="1"/>
+          <path d="M11.5-11.5L33.5 7M-11.5-11.5L-33.5 7" stroke="url(#spEdge)" stroke-width="2.6" stroke-linecap="round"/>
+          <ellipse cx="0" cy="-2" rx="1.8" ry="16" fill="#fff" opacity=".85"/>
+          <g fill="#1e3a8a" opacity=".55"><circle cx="4.4" cy="-14" r=".75"/><circle cx="4.8" cy="-10.6" r=".75"/><circle cx="5.1" cy="-7.2" r=".75"/><circle cx="5.5" cy="-3.8" r=".75"/><circle cx="-4.4" cy="-14" r=".75"/><circle cx="-4.8" cy="-10.6" r=".75"/><circle cx="-5.1" cy="-7.2" r=".75"/><circle cx="-5.5" cy="-3.8" r=".75"/></g>
+          <path d="M0-30C4.5-29 6-24 6-20Q0-17.5-6-20C-6-24-4.5-29 0-30Z" fill="url(#spVisor)"/>
+          <ellipse cx="-2.2" cy="-26" rx="1.1" ry="2.4" fill="#fff" opacity=".6" transform="rotate(-23 -2.2 -26)"/>
+          <path d="M8 14L12.5 24 11 26.5 7 20Z M-8 14L-12.5 24-11 26.5-7 20Z" fill="#e2e8f0" stroke="rgba(30,41,59,.5)" stroke-width=".9"/>
+          <ellipse cx="4.6" cy="15.5" rx="2.5" ry="7" fill="#94a3b8"/><ellipse cx="-4.6" cy="15.5" rx="2.5" ry="7" fill="#94a3b8"/>
+          <circle cx="-36.6" cy="9.6" r="1.7" fill="#ef4444"/><circle cx="36.6" cy="9.6" r="1.7" fill="#22c55e"/>
+          <circle class="strobe" cx="0" cy="25.5" r="2.4" fill="#fff"/>
+        </svg></div>
+      </div>
+      <h1 class="stitle">AeroQuest</h1>
+      <div class="stag">60-second flights over real cities. Collect rewards, dodge traffic, land it smooth.</div>
+      <button class="startbig" id="splashStart" type="button">▶ Start</button>
+      <div class="ssmall">Free · plays in your browser · USA &amp; Europe routes</div>
+    </div>
+  </div>
+  <div class="overlay splash" id="pilotOv">
+    <div class="splashcard pilotcard">
+      <div class="wings">🎖️</div>
+      <h2 class="ptitle">Get your pilot wings</h2>
+      <div class="psub">Save your progress with one email. It's free.</div>
+      <ul class="perks">
+        <li><span>🏆</span><div><b>Keep your scores and rank</b> on any phone, not just this one</div></li>
+        <li><span>🎁</span><div><b>Keep your reward codes</b> from Xilton, Burger Hut and more in one place</div></li>
+        <li><span>🔥</span><div><b>Protect your streak</b> with a heads-up when today's flight is ready</div></li>
+      </ul>
+      <form id="pilotForm" novalidate>
+        <label class="pfield">Pilot callsign <i>(optional, shows on your score card)</i><input id="pCall" maxlength="16" autocomplete="nickname" placeholder="e.g. Maverick"></label>
+        <label class="pfield">Email<input id="pEmail" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" required></label>
+        <label class="pcheck"><input id="pOptin" type="checkbox"> Also email me today's flight and sponsor deals</label>
+        <div class="perr" id="pErr"></div>
+        <button class="startbig" type="submit">Save &amp; fly ✈️</button>
+      </form>
+      <button class="linkbtn" id="pSkip" type="button">Not now, fly as a guest</button>
+      <div class="ssmall">We only use your email for AeroQuest. No spam, and you can unsubscribe any time.</div>
+    </div>
+  </div>
   <div class="overlay" id="startOv" style="display:flex">
     <div class="card">
       <h1>AeroQuest</h1>
@@ -176,13 +280,15 @@
       <div class="routes" id="routeList"></div>
       <ul class="how">
         <li><b>Drag</b> left / right to steer (arrow keys on desktop)</li>
-        <li>Stay on the <b>dashed airway</b> · collect <b>5 pins</b> · fly over sponsor spots (⭐ the <b>featured</b> one pays double) · dodge <b>storms</b>, <b>traffic</b> &amp; <b>drones</b></li>
+        <li>Stay on the <b>dashed airway</b> · collect <b>5 pins</b> · fly over sponsor spots (⭐ the <b>featured</b> one pays double) · dodge <b>storms</b> &amp; <b>drones</b> · hitting <b>another plane</b> ends the flight</li>
+        <li>First flight? <b>Flight school</b> walks you through steering in the first few seconds</li>
         <li>Each route starts easy. <b>Ice, tornadoes</b> and more traffic unlock as your rank goes up</li>
-        <li>Answer the <b>landmark question</b>, then land on the <b>centerline</b> to get into <b>Lounge Sky</b></li>
+        <li>Answer the <b>landmark question</b>, then land on the <b>centerline</b> and fly over <b>Lounge Sky</b> on the way in</li>
       </ul>
       <div class="meta" id="startMeta">Sponsors shown are fictional demos</div>
       <button class="btn alt" id="tripBtn" type="button">✈️ Flying today? Find your route</button>
       <button class="btn sb" id="sbBtn" type="button">🏆 Scoreboard</button>
+      <button class="linkbtn" id="tutBtn" type="button">🎓 How to fly (flight school)</button>
       <button class="linkbtn" id="spBtn" type="button">📊 Sponsor view (demo)</button>
     </div>
   </div>
@@ -304,8 +410,8 @@ const ROUTES = [
   from: { code: 'JFK', city: 'New York', lat: 40.6413, lng: -73.7781 },
   to:   { code: 'MIA', city: 'Miami',    lat: 25.7959, lng: -80.2870 },
   airport: 'MIA · Miami Intl', palette: 'coastal', wiggle: { amp: 90, period: 1700, phase: .6 },
-  cities: [['New York',40.71,-74.01,1],['Newark',40.74,-74.17],['Philadelphia',39.95,-75.17,1],['Atlantic City',39.36,-74.42,1],
-    ['Baltimore',39.29,-76.61,1],['Washington',38.91,-77.04,1],['Ocean City',38.34,-75.08],['Norfolk',36.85,-76.29,1],['Kitty Hawk',36.06,-75.70],
+  cities: [['New York',40.71,-74.01,1],['Newark',40.74,-74.17],['Philadelphia',39.95,-75.17,1],['Atlantic City',39.36,-74.42,1],['Cape May',38.94,-74.91],
+    ['Baltimore',39.29,-76.61,1],['Washington',38.91,-77.04,1],['Ocean City',38.34,-75.08],['Norfolk',36.85,-76.29,1],['Kitty Hawk',36.06,-75.70],['Morehead City',34.72,-76.73],
     ['Raleigh',35.78,-78.64,1],['Wilmington',34.23,-77.94,1],['Myrtle Beach',33.69,-78.89],['Charleston',32.78,-79.93,1],['Savannah',32.08,-81.09,1],
     ['Jacksonville',30.33,-81.66,1],['Daytona Beach',29.21,-81.02],['Orlando',28.54,-81.38,1],['Cape Canaveral',28.39,-80.60],
     ['West Palm Beach',26.71,-80.05,1],['Fort Lauderdale',26.12,-80.14,1],['Miami',25.76,-80.19,1]],
@@ -341,7 +447,7 @@ const ROUTES = [
   to:   { code: 'LAS', city: 'Las Vegas',   lat: 36.0840, lng: -115.1537 },
   airport: 'LAS · Harry Reid Intl', palette: 'desert', wiggle: { amp: 80, period: 1500, phase: 1.4 },
   cities: [['Los Angeles',34.05,-118.24,1],['Santa Monica',34.02,-118.49],['Pasadena',34.15,-118.14],['Long Beach',33.77,-118.19,1],
-    ['Ontario',34.06,-117.65],['San Bernardino',34.11,-117.29,1],['Palmdale',34.58,-118.12],['Victorville',34.54,-117.29,1],
+    ['Ontario',34.06,-117.65],['San Bernardino',34.11,-117.29,1],['Palmdale',34.58,-118.12],['Wrightwood',34.36,-117.63],['Hesperia',34.43,-117.30],['Victorville',34.54,-117.29,1],
     ['Barstow',34.90,-117.02,1],['Baker',35.27,-116.07],['Primm',35.61,-115.39],['Henderson',36.04,-114.98],['Las Vegas',36.17,-115.14,1]],
   water: [[[33.0,-117.5],[33.6,-117.9],[33.72,-118.10],[33.70,-118.29],[33.77,-118.41],[33.86,-118.40],[33.97,-118.45],[34.03,-118.52],
     [34.04,-118.80],[34.08,-119.10],[34.1,-120.5],[33.0,-120.5]],
@@ -431,7 +537,7 @@ const ROUTES = [
   from: { code: 'ATL', city: 'Atlanta', lat: 33.6407, lng: -84.4277 },
   to:   { code: 'MCO', city: 'Orlando', lat: 28.4312, lng: -81.3081 },
   airport: 'MCO · Orlando Intl', palette: 'coastal', wiggle: { amp: 80, period: 1500, phase: .3 },
-  cities: [['Atlanta',33.75,-84.39,1],['Macon',32.84,-83.63,1],['Tifton',31.45,-83.51],['Valdosta',30.83,-83.28,1],
+  cities: [['Atlanta',33.75,-84.39,1],['Griffin',33.25,-84.26],['Macon',32.84,-83.63,1],['Warner Robins',32.61,-83.62],['Fitzgerald',31.71,-83.25],['Starke',29.94,-82.11],['Tifton',31.45,-83.51],['Valdosta',30.83,-83.28,1],
     ['Lake City',30.19,-82.64],['Jacksonville',30.33,-81.66,1],['Gainesville',29.65,-82.32,1],['Ocala',29.19,-82.14,1],
     ['Daytona Beach',29.21,-81.02],['Orlando',28.54,-81.38,1]],
   water: [[[29.40,-81.62],[29.33,-81.55],[29.22,-81.58],[29.15,-81.62],[29.25,-81.67],[29.35,-81.67]],
@@ -467,7 +573,7 @@ const ROUTES = [
     [[20.60,-156.69],[20.51,-156.66],[20.52,-156.55],[20.58,-156.54]],                                                   // Kahoʻolawe
     [[21.03,-156.62],[20.94,-156.69],[20.80,-156.62],[20.79,-156.47],[20.70,-156.45],[20.59,-156.40],[20.58,-156.13],[20.70,-155.98],
      [20.85,-155.98],[20.94,-156.10],[20.92,-156.33],[20.89,-156.47],[21.0,-156.55]]],                                   // Maui
-  cities: [['Honolulu',21.31,-157.86,1],['Waikīkī',21.28,-157.83],['Kaunakakai',21.09,-157.02],['Lānaʻi City',20.83,-156.92],
+  cities: [['Honolulu',21.31,-157.86,1],['Waikīkī',21.28,-157.83],['Kāhala',21.27,-157.78],['Hawaiʻi Kai',21.29,-157.70],['Maunaloa',21.14,-157.22],['Kaunakakai',21.09,-157.02],['Lānaʻi City',20.83,-156.92],
     ['Lahaina',20.88,-156.68],['Kahului',20.89,-156.47,1],['Kīhei',20.76,-156.45]],
   water: [], rivers: [],
   road: [[[21.33,-158.08],[21.31,-157.86],[21.28,-157.71]], [[20.89,-156.47],[20.76,-156.45]], [[20.89,-156.47],[20.88,-156.68]]],
@@ -550,6 +656,7 @@ const BURGER = { key: 'burger', r: 28, name: 'Burger Hut', reward: 'Free fries w
 const RESTO_MAX = { lobster: 3, burger: 3, total: 4 };
 const QUIET_MISS = new Set(['hotel', 'cruise', 'lobster', 'burger']);   // several of these per flight, so no "missed" toast
 // Lounge Sky by XEspress: beside the runway at every destination airport. Land on the runway to get in.
+const LOUNGE_BEFORE = 95;   // px before the runway threshold
 const LOUNGE = { name: 'Lounge Sky by XEspress', reward: 'Free lounge day pass', pts: 300,
   photo: 'flyover-lounge.jpg', ring: '#0284c7', glow: 'rgba(2,132,199,.22)', ink: '#075985' };
 const PHOTOS = {};
@@ -586,7 +693,7 @@ function restaurantSpots(taken) {
   const R24 = ring(8, 24), R46 = ring(12, 46), R72 = ring(12, 72);
   const wet = (d, l, pts, stopAt) => { let n = 0; for (const [a, b] of pts) if (overWater(d + b, l + a) && ++n >= stopAt) break; return n; };
   const hazards = [...STORM_DEFS, ...((RT.wx && RT.wx.ice === false) ? [] : ICE_DEFS), ...TORNADO_DEFS].map(h => h.f * WORLD);
-  const badges = [...taken.map(f => [f.d, corridorL(f.d) + f.off]), ...RT.pins.map(p => [p.f * WORLD, corridorL(p.f * WORLD) + p.off])];
+  const badges = [...taken.map(f => [f.d, corridorL(f.d) + f.off]), ...PINS_NOW.map(p => [p.f * WORLD, corridorL(p.f * WORLD) + p.off])];
   const free = (d, l) => hazards.every(h => Math.abs(h - d) >= 80) && badges.every(([bd, bl]) => Math.abs(bd - d) >= 140 || Math.abs(bl - l) >= 120);
   const seed = [...RT.id].reduce((a, ch) => a * 31 + ch.charCodeAt(0), 7) % 9973, aim = 50 + seed % 4 * 10;   // varies by route
   const coast = [], inland = [];
@@ -608,8 +715,43 @@ function restaurantSpots(taken) {
   pick(coast, 'lobster', RESTO_MAX.lobster, 420); pick(inland, 'burger', RESTO_MAX.burger, 850);
   return (RESTO_CACHE[RT.id] = out);
 }
+// Xilton hotels sit on real cities the airway passes over: big cities first, then smaller towns, up to HOTEL_MAX.
+// A city counts if the plane can reach it (within HOTEL_REACH px of the airway).
+const HOTEL_MAX = 5, HOTEL_REACH = 150, HOTEL_GAP = 260, HOTEL_F = [.055, .78];
+let PINS_NOW = [];                               // this route's pins, nudged aside where a city hotel sits
+function cityHotels(fixed) {
+  const blocks = fixed.map(f => [f.d, corridorL(f.d) + f.off]);
+  const cands = CITIES.map(c => ({ c, f: c.d / WORLD, off: c.l - corridorL(c.d) }))
+    .filter(x => x.f >= HOTEL_F[0] && x.f <= HOTEL_F[1] && Math.abs(x.off) <= HOTEL_REACH)
+    .sort((a, b) => (b.c.big - a.c.big) || (Math.abs(a.off) - Math.abs(b.off)));
+  const out = [];
+  for (const x of cands) {
+    if (out.length >= HOTEL_MAX) break;
+    if (out.some(o => Math.abs(o.d - x.c.d) < HOTEL_GAP)) continue;
+    if (blocks.some(([bd, bl]) => Math.abs(bd - x.c.d) < 140 && Math.abs(bl - x.c.l) < 110)) continue;
+    x.c.hotel = true;
+    out.push({ ...HOTEL, city: x.c.name, toastName: 'Xilton ' + x.c.name, labelAbove: true, f: x.f, d: x.c.d, off: x.off, got: false, missed: false });
+  }
+  return out;
+}
 function buildFlyovers() {
-  const list = [...FLYOVER_DEFS, ...routeFlyovers()].map(f => { const g = { ...f, d: f.f * WORLD, got: false, missed: false }; seaCheck(g); return g; });
+  CITIES.forEach(c => { c.hotel = false; });
+  const base = [...FLYOVER_DEFS, ...routeFlyovers()].map(f => { const g = { ...f, d: f.f * WORLD, got: false, missed: false }; seaCheck(g); return g; });
+  const geo = base.filter(f => f.lat !== undefined);                                 // tied to a real place (the hospital)
+  const generic = base.filter(f => f.key === 'gas' || f.key === 'golf');
+  const hotels = cityHotels(geo);
+  const clash = (d, l, list) => list.some(h => Math.abs(h.d - d) < 150 && Math.abs(corridorL(h.d) + h.off - l) < 120);
+  const shifts = [.03, -.03, .05, -.05, .07, -.07, .09, -.09, .12, -.12];
+  PINS_NOW = RT.pins.map(q0 => { const q = { ...q0 }, ok = f => !clash(f * WORLD, corridorL(f * WORLD) + q.off, [...hotels, ...geo]);   // pins step aside for city hotels
+    if (!ok(q.f)) for (const df of shifts) if (q.f + df > .05 && q.f + df < .93 && ok(q.f + df)) { q.f = Math.round((q.f + df) * 1000) / 1000; break; }
+    return q; });
+  const pinSpots = PINS_NOW.map(q => ({ d: q.f * WORLD, off: q.off }));
+  for (const g of generic) {                                                        // so do the gas station and golf course
+    const ok = f => !clash(f * WORLD, corridorL(f * WORLD) + g.off, [...hotels, ...geo, ...pinSpots, ...generic.filter(x => x !== g)]);
+    if (!ok(g.f)) for (const df of shifts) if (g.f + df > .06 && g.f + df < .76 && ok(g.f + df)) { g.f += df; g.d = g.f * WORLD; break; } }
+  const ships = base.filter(f => f.key === 'cruise' &&                              // old hotel spots out at sea stay cruise ships
+    !hotels.some(h => Math.abs(h.d - f.d) < 220 && Math.abs((corridorL(h.d) + h.off) - (corridorL(f.d) + f.off)) < 140));
+  const list = [...geo, ...generic, ...ships, ...hotels];
   for (const s of restaurantSpots(list)) list.push({ ...(s.kind === 'lobster' ? LOBSTER : BURGER), f: s.d / WORLD, d: s.d, off: s.o, got: false, missed: false });
   return list;
 }
@@ -636,7 +778,10 @@ const DRONE_DEFS = [ { f: .10, side: -1 }, { f: .19, side: 1 }, { f: .31, side: 
 const DRONE = { hit: -250, closeCall: 50 };
 // Levels: every route starts easy and adds weather / traffic as your best rank on that route goes up
 const RANK_AT = { expert: 6300, captain: 4500, first: 3300, second: 2200 };
-const LEVELS = { 1: { storms: 3, ices: 0, tornados: 0, traffic: 3, drones: 3 }, 2: { storms: 5, ices: 1, tornados: 1, traffic: 5, drones: 5 }, 3: {} };
+const LEVELS = { 1: { storms: 3, ices: 0, tornados: 0, traffic: 3, drones: 3, tSpeed: .5, tWarn: 1.1, tLead: 0 },
+                 2: { storms: 5, ices: 1, tornados: 1, traffic: 5, drones: 5, tSpeed: .65, tWarn: 1, tLead: .3 },
+                 3: { tSpeed: .85, tWarn: 1, tLead: .65 } };   // tSpeed: crossing speed, tWarn: warning time, tLead: how much traffic aims ahead of where you're steering
+const CRASH_DIST = 24;   // mid-air collision: centers closer than this ends the flight
 const LEVEL_UNLOCK = { 2: 'ice storms, a tornado and more traffic & drones', 3: 'all the weather, traffic and drones' };
 const thin = (arr, n) => { if (n == null || n >= arr.length) return arr; if (n <= 0) return [];   // keep n items spread out
   const keep = new Set(Array.from({ length: n }, (_, k) => n === 1 ? Math.floor(arr.length / 2) : Math.round(k * (arr.length - 1) / (n - 1)))); return arr.filter((_, i) => keep.has(i)); };
@@ -884,12 +1029,12 @@ window.addEventListener('resize', resize); resize();
 /* ---------------- Game state ---------------- */
 let G;
 function newGame(level = 3) {
-  const L = LEVELS[level] || {};
-  G = { level, state: 'ready', d: 0, off: 0, target: 0, vOff: 0, speed: CRUISE_SPEED, t: 0, score: 0, onCourse: 0, onCourseAcc: 0,
+  const L = LEVELS[level] || {}, FL = buildFlyovers();
+  G = { level, tune: L, state: 'ready', d: 0, off: 0, target: 0, vOff: 0, speed: CRUISE_SPEED, t: 0, score: 0, onCourse: 0, onCourseAcc: 0,
     pinsGot: 0, stormHits: 0, quizIdx: 0, quizRes: [], landing: null, camL: 0, shake: 0, turb: 0, hitCd: 0, rolled: 0,
-    pins: RT.pins.map(p => ({ ...p, d: p.f * WORLD, got: false })),
+    pins: PINS_NOW.map(p => ({ ...p, d: p.f * WORLD, got: false })),
     storms: thin(STORM_DEFS.map((s, i) => ({ ...s, d: s.f * WORLD, ph: i * 1.7 })), L.storms),
-    flyovers: buildFlyovers(), flyGot: 0, flyPts: 0, comboDone: false, revealed: false, lounge: { got: false, done: false },
+    flyovers: FL, flyGot: 0, flyPts: 0, comboDone: false, revealed: false, lounge: { got: false, done: false },
     ices: thin(((RT.wx && RT.wx.ice === false) ? [] : ICE_DEFS).map((s, i) => ({ ...s, d: s.f * WORLD, ph: i * 2.3 })), L.ices),
     tornados: thin(TORNADO_DEFS.map((s, i) => ({ ...s, d: s.f * WORLD, ph: 1 + i * 1.9 })), L.tornados), iceT: 0, spinT: 0, iceHits: 0, tornadoHits: 0, wxToast: {},
     drones: thin(DRONE_DEFS, L.drones).map(t => ({ ...t, d0: t.f * WORLD, state: 'wait' })), dronesDodged: 0, droneHits: 0, droneToast: false, booms: [],
@@ -902,7 +1047,7 @@ function newGame(level = 3) {
 /* ---------------- Input ---------------- */
 let drag = null; const keys = {};
 wrap.addEventListener('pointerdown', e => {
-  if (!G || G.state !== 'fly' || e.target.closest('.overlay') || e.target.closest('#muteBtn')) return;
+  if (!G || G.state !== 'fly' || e.target.closest('.overlay') || e.target.closest('#muteBtn') || e.target.closest('#tutSkip')) return;
   drag = { x: e.clientX, start: G.target }; document.getElementById('instr').style.display = 'none';
 });
 wrap.addEventListener('pointermove', e => { if (drag && G.state === 'fly') G.target = clampOff(drag.start + (e.clientX - drag.x) * 1.5); });
@@ -928,7 +1073,9 @@ function tone(freq, dur, type = 'sine', vol = .08, slide = 0, delay = 0) {
   g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + dur + .03);
 }
 const SFX = { good: () => { tone(880, .12, 'sine', .07); tone(1320, .2, 'sine', .06, 0, .08); }, pin: () => tone(1046, .12, 'triangle', .07),
-  bad: () => tone(170, .35, 'sawtooth', .06, -100), land: () => { tone(200, .22, 'triangle', .08, -60); tone(660, .3, 'sine', .05, 0, .22); } };
+  bad: () => tone(170, .35, 'sawtooth', .06, -100),
+  tcas: () => { tone(988, .1, 'square', .05); tone(988, .1, 'square', .05, 0, .18); },
+  crash: () => { tone(90, .9, 'sawtooth', .1, -50); tone(60, 1.2, 'square', .06, -20, .05); }, land: () => { tone(200, .22, 'triangle', .08, -60); tone(660, .3, 'sine', .05, 0, .22); } };
 function sfx(k) { try { SFX[k] && SFX[k](); } catch (e) {} }
 function engine(on) {                          // soft engine hum while flying
   try { if (on && !muted && !eng && audio()) { const o = AC.createOscillator(), f = AC.createBiquadFilter(), g = AC.createGain();
@@ -960,6 +1107,7 @@ function altitudeFt() {
 /* ---------------- Update ---------------- */
 function update(dt) {
   G.t += dt;
+  if (G.crash) { G.shake = Math.max(0, G.shake - dt); if (G.t - G.crash.t0 > 2) endGame(); return; }
   const kspd = G.iceT > 0 ? 200 : 420;
   if (keys.ArrowLeft || keys.a) G.target = clampOff(G.target - kspd * dt);
   if (keys.ArrowRight || keys.d) G.target = clampOff(G.target + kspd * dt);
@@ -967,10 +1115,12 @@ function update(dt) {
   const prev = G.off; G.off += (G.target - G.off) * Math.min(1, dt * (G.iceT > 0 ? 1.8 : 7)); G.vOff = (G.off - prev) / Math.max(dt, 1e-3);
   G.iceT = Math.max(0, G.iceT - dt); G.spinT = Math.max(0, G.spinT - dt);
   G.turb = Math.max(0, G.turb - dt); G.hitCd = Math.max(0, G.hitCd - dt); G.shake = Math.max(0, G.shake - dt * 2.5);
+  if (!G.touchdown) { const want = G.tut && !G.tut.done ? CRUISE_SPEED * .45 : CRUISE_SPEED; G.speed += (want - G.speed) * Math.min(1, dt * 2.5); }   // flight school: fly slowly
   if (G.touchdown) G.speed = Math.max(0, G.speed - CRUISE_SPEED * .75 * dt);
   G.d += G.speed * dt;
   const cl = corridorL(G.d); G.camL += (cl - G.camL) * Math.min(1, dt * 3);
   const planeL = cl + G.off + jitter;
+  updateTutorial(); updateGuide(dt, planeL);
 
   if (!G.touchdown && G.d > 60) {
     G.onCourseOn = Math.abs(G.off) < 42;
@@ -997,7 +1147,7 @@ function update(dt) {
     if (Math.abs(dd) < 14 && e < f.r) {
       f.got = true; f.popT = G.t; G.flyGot++;
       const mult = f.key === G.featured && !G.featDone ? 2 : 1; if (mult > 1) G.featDone = true;   // first flyover of the featured sponsor pays double
-      let pts = f.pts * mult, msg = `${f.name} flyover!${mult > 1 ? ' ⭐ ×2 featured' : ''}`;
+      let pts = f.pts * mult, msg = `${f.toastName || f.name} flyover!${mult > 1 ? ' ⭐ ×2 featured' : ''}`;
       if (f.bull && e < f.bull) { pts = f.bullPts * mult; msg = `Bullseye! ${f.name} hole-in-one`; }
       else if (f.bull) msg = `On the green at ${f.name}. Hit the center for +${f.bullPts}`;
       f.won = pts; G.flyPts += pts; addScore(pts); buzz([20, 20, 40]); spTrack(f.key, 'hit');
@@ -1011,7 +1161,7 @@ function update(dt) {
   updateTraffic(dt, planeL); updateDrones(dt, planeL);
   if (G.quizIdx < QUIZZES.length && G.d >= QUIZZES[G.quizIdx].d) { openQuiz(QUIZZES[G.quizIdx++]); return; }
   if (!G.lounge.seen && G.d > RUNWAY.d - 600) { G.lounge.seen = true; spTrack('lounge', 'seen'); }
-  if (!G.finalShown && G.d > RUNWAY.d - 900) { G.finalShown = true; toast(`🛬 <b>Final approach</b> · Line up with the runway centerline<small>Land on the runway to get into ${LOUNGE.name}</small>`, 'info', 2800); }
+  if (!G.finalShown && G.d > RUNWAY.d - 900) { G.finalShown = true; toast(`🛬 <b>Final approach</b> · Line up with the runway centerline<small>Fly over ${LOUNGE.name} on the centerline, then touch down</small>`, 'info', 2800); }
   if (!G.touchdown && G.d >= RUNWAY.d + 30) {
     G.touchdown = true; const err = Math.abs(planeL - RUNWAY.l); let pts, label;
     if (err < 9) { pts = 1000; label = 'Butter-smooth'; } else if (err < 22) { pts = 600; label = 'Smooth'; }
@@ -1019,13 +1169,13 @@ function update(dt) {
     G.landing = { pts, label }; addScore(pts); sfx('land'); G.target = G.off;
     toast(`🛬 <b>${label} landing</b> · +${pts}`, pts >= 600 ? 'good' : pts ? 'info' : 'bad', 2400);
   }
-  if (G.touchdown && G.speed <= .5) {
-    if (!G.lounge.done) { G.lounge.done = true;                    // stopped beside Lounge Sky: in if the landing was on the runway
-      if (G.landing && G.landing.pts > 0) { G.lounge.got = true; G.lounge.popT = G.t; addScore(LOUNGE.pts); buzz([20, 20, 40]); spTrack('lounge', 'hit');
-        toast(`<img class="tphoto" src="${LOUNGE.photo}" style="border-color:${LOUNGE.ring}" alt=""><div><b>+${LOUNGE.pts}</b> · Welcome to ${LOUNGE.name}<small>Demo reward: ${LOUNGE.reward}</small></div>`, 'good has-photo', 2600);
-      } else toast(`Missed ${LOUNGE.name} · land on the runway to get in`, 'info', 2000); }
-    G.rolled += dt; if (G.rolled > 1.5) endGame();
+  if (!G.lounge.done && !G.crash && G.d >= RUNWAY.d - LOUNGE_BEFORE) {   // Lounge Sky sits on the centerline in front of the runway
+    G.lounge.done = true;
+    if (Math.abs(planeL - RUNWAY.l) < 30) { G.lounge.got = true; G.lounge.popT = G.t; addScore(LOUNGE.pts); buzz([20, 20, 40]); spTrack('lounge', 'hit');
+      toast(`<img class="tphoto" src="${LOUNGE.photo}" style="border-color:${LOUNGE.ring}" alt=""><div><b>+${LOUNGE.pts}</b> · ${LOUNGE.name} flyover!<small>Demo reward: ${LOUNGE.reward}</small></div>`, 'good has-photo', 2400);
+    } else toast(`Missed ${LOUNGE.name} · fly right over it on the centerline`, 'info', 1800);
   }
+  if (G.touchdown && G.speed <= .5) { G.rolled += dt; if (G.rolled > 1.2) endGame(); }
   updateHud();
 }
 function wxWarn(key, html) { if (!G.wxToast[key]) { G.wxToast[key] = true; toast(html, 'info', 2200); } }
@@ -1074,22 +1224,110 @@ function updateDrones(dt, planeL) {
   }
   G.booms = G.booms.filter(b => G.t - b.t < .8);
 }
+/* ---------------- Flight school + steering hints ---------------- */
+// A hint = a fingerprint on the plane for 0.75 s to draw the eye, then green fingertip swipes showing which way to drag.
+const TUT_STEPS = [
+  { text: 'Drag your finger <b>right</b> to turn right', dir: 1, ok: () => G.off > 40 },
+  { text: 'Now drag <b>left</b> to turn left', dir: -1, ok: () => G.off < -40 },
+  { text: 'Steer back onto the <b>dashed airway</b>. Staying on it earns points every second', dir: 0, ok: () => Math.abs(G.off) < 16 } ];
+let tutForce = false;
+function hint(dir, urgent = false) {
+  if (!dir || G.crash) return;
+  if (!urgent && G.hint && G.t - G.hint.t0 < 2.1) return;
+  G.hint = { t0: G.t, dir }; G.lastHintT = G.t;
+}
+function showTutStep() { const T = G.tut, st = TUT_STEPS[T.step]; $('tutText').innerHTML = st.text; $('tutStep').textContent = `${T.step + 1} / ${TUT_STEPS.length}`; $('tutBox').style.display = 'block'; }
+function endTutorial(skipped) {
+  if (!G.tut || G.tut.done) return; G.tut.done = true; store.set('tutorialDone', 1); $('tutBox').style.display = 'none'; G.hint = null;
+  if (skipped) toast('Flight school skipped. Replay it any time from the menu: 🎓 How to fly', 'info', 2200);
+  else { toast(`✅ <b>You've got it!</b> Fly over badges, dodge storms &amp; traffic, then land on the runway`, 'good', 2800); sfx('good'); }
+  setTimeout(() => G.featToast && G.featToast(), 2900);
+  track('tutorial_' + (skipped ? 'skipped' : 'done'));
+}
+function updateTutorial() {
+  const T = G.tut; if (!T || T.done) return;
+  const st = TUT_STEPS[T.step];
+  if (st.ok()) { T.step++; sfx('pin'); G.hint = null; T.lastHint = G.t - 1.6;
+    if (T.step >= TUT_STEPS.length) endTutorial(false); else showTutStep(); return; }
+  const dir = st.dir || (G.off > 0 ? -1 : 1);
+  if ((!G.hint || G.hint.dir !== dir) && G.t - (T.lastHint ?? -9) > 2.2) { T.lastHint = G.t; hint(dir, true); }
+}
+function updateGuide(dt, planeL) {        // Level 1 only: point new pilots toward the next badges and back to the airway
+  if (G.level !== 1 || (G.tut && !G.tut.done) || G.touchdown) return;
+  G.offT = Math.abs(G.off) > 75 ? (G.offT || 0) + dt : 0;
+  if (G.hint || G.t - (G.lastHintT ?? -9) < 3.5) return;
+  if ((G.guides || 0) < 4) {
+    const next = [...G.flyovers.filter(f => !f.got && !f.missed).map(f => ({ o: f, d: f.d, l: corridorL(f.d) + f.off })),
+                  ...G.pins.filter(q => !q.got).map(q => ({ o: q, d: q.d, l: corridorL(q.d) + q.off }))]
+      .filter(t => t.d - G.d > 230 && t.d - G.d < 420 && !t.o.guided).sort((a, b) => a.d - b.d)[0];
+    if (next && Math.abs(next.l - planeL) > 45) { next.o.guided = true; G.guides = (G.guides || 0) + 1; hint(Math.sign(next.l - planeL)); return; }
+  }
+  if (G.offT > 3) { G.offT = 0; hint(G.off > 0 ? -1 : 1); }
+}
+function drawFingerprint(x, y, a) {
+  ctx.save(); ctx.translate(x, y); ctx.globalAlpha = Math.max(0, Math.min(1, a));
+  const g = ctx.createRadialGradient(0, 0, 4, 0, 0, 32); g.addColorStop(0, 'rgba(34,197,94,.55)'); g.addColorStop(1, 'rgba(34,197,94,0)');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, 32, 0, 7); ctx.fill();
+  ctx.lineCap = 'round'; ctx.strokeStyle = '#f0fdf4'; ctx.lineWidth = 1.8; ctx.shadowColor = '#16a34a'; ctx.shadowBlur = 5;
+  for (let i = 0; i < 6; i++) {                     // whorl ridges, open at the bottom like a fingertip print
+    const rx = 2.4 + i * 2.5, ry = 3.2 + i * 3.1, a0 = Math.PI * (.66 + i * .012), a1 = Math.PI * (2.34 - i * .012), br = Math.PI * (1.2 + (i % 3) * .3);
+    ctx.beginPath(); ctx.ellipse(0, 2, rx, ry, 0, a0, br - .14); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(0, 2, rx, ry, 0, br + .14, a1); ctx.stroke(); }
+  ctx.restore();
+}
+function drawHint() {
+  const h = G.hint; if (!h || G.state !== 'fly' || G.crash) return;
+  const k = G.t - h.t0; if (k > 2.1) { G.hint = null; return; }
+  const px = W / 2 + (corridorL(G.d) - G.camL) + G.off, py = PLANE_Y();
+  if (k < .75) drawFingerprint(px, py, Math.min(1, k / .1) * (k > .6 ? (.75 - k) / .15 : 1) * (1 + Math.sin(k * 25) * .08));
+  if (k > .3) {
+    const room = h.dir > 0 ? W - px - 56 : px - 56, dist = Math.max(40, Math.min(96, room)), fy = py + 40;
+    const kk = ((k - .3) % .9) / .9, e = 1 - Math.pow(1 - kk, 2.2), fx = px + h.dir * dist * e;
+    ctx.save(); ctx.globalAlpha = kk < .12 ? kk / .12 : kk > .82 ? (1 - kk) / .18 : 1;
+    const g = ctx.createLinearGradient(px, fy, fx + .01, fy); g.addColorStop(0, 'rgba(34,197,94,0)'); g.addColorStop(1, 'rgba(34,197,94,.8)');
+    ctx.strokeStyle = g; ctx.lineWidth = 12; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(px, fy); ctx.lineTo(fx, fy); ctx.stroke();
+    for (let i = 0; i < 3; i++) { const cx = px + h.dir * (dist + 18 + i * 11);
+      ctx.strokeStyle = `rgba(34,197,94,${.35 + .65 * (Math.sin(G.t * 11 - i * 1.2) + 1) / 2})`; ctx.lineWidth = 3.4; ctx.lineJoin = 'round';
+      ctx.beginPath(); ctx.moveTo(cx - h.dir * 5, fy - 8); ctx.lineTo(cx + h.dir * 3, fy); ctx.lineTo(cx - h.dir * 5, fy + 8); ctx.stroke(); }
+    ctx.fillStyle = 'rgba(34,197,94,.6)'; ctx.strokeStyle = '#f0fdf4'; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.arc(fx, fy, 14, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = 'rgba(240,253,244,.95)'; ctx.beginPath(); ctx.arc(fx, fy, 5, 0, 7); ctx.fill();
+    ctx.restore();
+    label(h.dir > 0 ? 'Drag right ▶' : '◀ Drag left', px + h.dir * Math.min(52, dist * .55), fy + 30, 12, '#14532d', '800', 'rgba(220,252,231,.95)');
+  }
+}
+function safeDir(a, planeL) {                 // which way to steer so this plane misses you by the most
+  let best = 1, bestMiss = -1;
+  for (const dir of [-1, 1]) {
+    const move = clampOff(G.off + dir * 100) - G.off, tc = (planeL + move - a.l) / a.vlx;
+    const miss = tc <= 0 ? 999 : Math.abs((a.d + a.vd * tc) - (G.d + G.speed * tc)) + Math.abs(move) * .01;
+    if (miss > bestMiss) { bestMiss = miss; best = dir; }
+  }
+  return best;
+}
+function crash(a, planeL) {                    // mid-air collision: the flight is over
+  G.crash = { t0: G.t, tag: a.flight.tag, d: G.d, l: planeL, a };
+  G.landing = { pts: 0, label: 'Crashed' }; G.shake = 2; buzz([200, 60, 200]); sfx('crash'); engine(false);
+  toast(`💥 <b>Mid-air collision</b> with ${a.flight.tag}<small>${a.flight.fromCity} → ${a.flight.toCity} · flight over</small>`, 'bad', 2600);
+}
 function updateTraffic(dt, planeL) {
   for (const a of G.traffic) {
     if (a.state === 'wait' && G.d >= a.d0 && !G.touchdown) {
       // spawn off-screen on one side, timed so its path crosses where you are now (plus a small offset)
-      a.state = 'live'; a.l = G.camL + a.side * (W / 2 + 260); a.vlx = -a.side * a.vl; a.vd = CRUISE_SPEED * a.k;
-      const aimL = planeL + a.aim, tCross = Math.abs(a.l - aimL) / a.vl;
+      const T = G.tune || {}, vl = a.vl * (T.tSpeed || 1);
+      a.state = 'live'; a.l = G.camL + a.side * (W / 2 + 260 * (T.tWarn || 1)); a.vlx = -a.side * vl; a.vd = CRUISE_SPEED * a.k; a.tcas = false;
+      let tCross = Math.abs(a.l - planeL - a.aim) / vl;
+      const aimL = planeL + a.aim + Math.max(-90, Math.min(90, G.vOff * tCross * (T.tLead || 0)));   // higher levels aim ahead of where you're heading
+      tCross = Math.abs(a.l - aimL) / vl;
       a.d = G.d + (G.speed - a.vd) * tCross; a.minDist = 1e9; a.hit = false; a.t0 = G.t; a.flight = pickTraffic(a.i);
       if (!G.trafficToast) { G.trafficToast = true; toast(`⚠️ <b>Traffic!</b> · ${a.flight.tag} crossing ahead. Steer clear<small>${a.flight.fromCity} → ${a.flight.toCity}</small>`, 'info', 2200); }
     }
     if (a.state !== 'live') continue;
     a.l += a.vlx * dt; a.d += a.vd * dt;
     const dist = Math.hypot(a.d - G.d, a.l - planeL); a.minDist = Math.min(a.minDist, dist);
-    if (!a.hit && dist < 30) {
-      a.hit = true; G.trafficHits++; addScore(-250); G.shake = 1.2; G.turb = .9; buzz([60, 40, 60]);
-      toast(`✈️ <b>−250</b> · Traffic conflict with ${a.flight.tag}! Climb, climb!<small>${a.flight.fromCity} → ${a.flight.toCity}</small>`, 'bad', 1800);
-    }
+    const tc = (planeL - a.l) / a.vlx;                                            // seconds until it crosses your track
+    a.danger = tc > 0 && tc < 1.8 && Math.abs((a.d + a.vd * tc) - (G.d + G.speed * tc)) < CRASH_DIST + 10;   // on a collision course right now
+    if (a.danger && !a.tcas) { a.tcas = true; sfx('tcas'); a.safe = safeDir(a, planeL); if (G.level < 3) hint(a.safe, true); toast(`🚨 <b>TRAFFIC, TRAFFIC</b> · ${a.flight.tag} on a collision course<small>${G.level < 3 ? 'Steer the way the green arrow shows' : 'Steer clear, fast!'}</small>`, 'bad', 1300); }
+    if (!a.hit && dist < CRASH_DIST) { a.hit = true; G.trafficHits++; crash(a, planeL); return; }
     const [sx, sy] = scr(a.d, a.l);
     if (sy > H + 90 || sy < -400 || (a.vlx > 0 && sx > W + 220) || (a.vlx < 0 && sx < -220)) {
       a.state = 'gone';
@@ -1200,9 +1438,9 @@ function drawGround() {
     if (g.kind === 'sea') label(g.name, x, y, 15, 'rgba(225,240,255,.85)', 'italic 700', 'rgba(30,80,130,.6)');
     else label(g.name, x, y + 4, 11, 'rgba(30,40,30,.78)', 'italic 600'); }
   for (const c of CITIES) { const [x, y] = scr(c.d, c.l); if (!visible(y, 60) || x < -80 || x > W + 80) continue;
-    const r = c.big ? 24 : 13; ctx.fillStyle = PAL.city[0]; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+    const r = c.big ? 24 : 13, ly = c.hotel ? y + 44 : y + r + 13;   // a hotel badge sits on the city: name goes below it ctx.fillStyle = PAL.city[0]; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
     ctx.fillStyle = PAL.city[1]; for (let i = 0; i < (c.big ? 9 : 4); i++) { const a = i * 2.4, rr = r * .55; ctx.fillRect(x + Math.cos(a) * rr - 4, y + Math.sin(a) * rr - 3, 8, 6); }
-    label(c.name, x, y + r + 13, c.big ? 14 : 12, '#1d2b1d', '700'); }
+    label(c.name, x, ly, c.big ? 14 : 12, '#1d2b1d', '700'); }
   for (const q of QUIZZES) { if (q.sprite !== 'snake') continue; const [x, y] = scr(q.sd, corridorL(q.sd) + 70); if (visible(y, 60)) drawSnake(x, y); }
 }
 function drawSnake(x, y) {
@@ -1243,7 +1481,7 @@ function drawRunway() {
   ctx.fillRect(x - 9, y - 40, 4, 12); ctx.fillRect(x + 5, y - 40, 4, 12);
   ctx.strokeStyle = 'rgba(255,230,120,.9)'; ctx.setLineDash([4, 8]); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x, y + 4); ctx.lineTo(x, y + 520); ctx.stroke(); ctx.setLineDash([]);
   label(RT.airport, x, y - RUNWAY.len - 40, 13, '#10243b', '800');
-  drawLounge(x + 70, y - 98);                                    // beside the runway, where the plane rolls to a stop
+  drawLounge(x, y + LOUNGE_BEFORE);                              // on the centerline just before the runway: fly over it as you land
 }
 function drawLounge(x, y) {
   const L = G.lounge || {}, pulse = 1 + Math.sin(G.t * 4) * .07;
@@ -1318,7 +1556,7 @@ function drawFlyovers() {
       ctx.fillStyle = '#fff'; ctx.font = '900 13px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(f.chip, cx, cy + 1); ctx.textBaseline = 'alphabetic';
     }
     const lx = Math.max(52, Math.min(W - 52, x));                // keep labels on screen near the edges
-    const ny = f.labelAbove ? y - 47 : y + 41, sy = f.labelAbove ? y - 34 : y + 54;   // above the badge when it sits on a city
+    const up = f.stars ? 13 : 0, ny = f.labelAbove ? y - 47 - up : y + 41, sy = f.labelAbove ? y - 34 - up : y + 54;   // above the badge when it sits on a city
     label(f.name, lx, ny, 12, f.ink, '800', 'rgba(255,250,235,.92)');
     label(f.sub, lx, sy, 10, '#1f2937', '700', 'rgba(255,255,255,.85)');
   }
@@ -1378,14 +1616,14 @@ function drawDrones() {
 function drawTraffic() {
   const px = W / 2 + (corridorL(G.d) - G.camL) + G.off, py = PLANE_Y();
   for (const a of G.traffic) {
-    if (a.state !== 'live') continue;
+    if (a.state !== 'live' || (G.crash && G.crash.a === a)) continue;
     const [x, y] = scr(a.d, a.l);
     if (x < -10 || x > W + 10) {                       // off-screen: amber TCAS-style edge warning
       if (y < -40 || y > H + 40) continue;
       const ex = x < 0 ? 14 : W - 14, dir = x < 0 ? 1 : -1, blink = Math.sin(G.t * 14) > -.2;
       if (!blink) continue;
-      ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.moveTo(ex - dir * 8, y - 12); ctx.lineTo(ex + dir * 6, y); ctx.lineTo(ex - dir * 8, y + 12); ctx.closePath(); ctx.fill();
-      label('TRAFFIC', ex + dir * 34, y - 2, 11, '#7c4a03', '800', 'rgba(255,240,200,.9)');
+      ctx.fillStyle = a.danger ? '#ef4444' : '#fbbf24'; ctx.beginPath(); ctx.moveTo(ex - dir * 8, y - 12); ctx.lineTo(ex + dir * 6, y); ctx.lineTo(ex - dir * 8, y + 12); ctx.closePath(); ctx.fill();
+      label(a.danger ? 'COLLISION!' : 'TRAFFIC', ex + dir * (a.danger ? 42 : 34), y - 2, 11, a.danger ? '#7f1d1d' : '#7c4a03', '800', a.danger ? 'rgba(255,225,225,.95)' : 'rgba(255,240,200,.9)');
       if (a.flight) label(a.flight.tag, ex + dir * 40, y + 12, 10, '#7c4a03', '800', 'rgba(255,240,200,.9)');
       continue;
     }
@@ -1421,26 +1659,63 @@ function planePath() {
   ctx.lineTo(13, 27); ctx.lineTo(13, 30); ctx.lineTo(0, 27); ctx.lineTo(-13, 30); ctx.lineTo(-13, 27); ctx.lineTo(-4, 20); ctx.lineTo(-5, 6); ctx.lineTo(-34, 11);
   ctx.lineTo(-34, 6); ctx.lineTo(-5, -6); ctx.lineTo(-5, -16); ctx.quadraticCurveTo(-5, -26, 0, -30); ctx.closePath();
 }
+function heroPath() {                         // the player's plane: a futuristic blended-wing airliner, nose up
+  ctx.beginPath(); ctx.moveTo(0, -33);
+  ctx.bezierCurveTo(6, -32, 9, -24, 10.5, -14); ctx.lineTo(35, 6); ctx.quadraticCurveTo(38.5, 8.5, 36.5, 11.5); ctx.lineTo(14, 11.5);
+  ctx.quadraticCurveTo(12.5, 22, 7, 27.5); ctx.lineTo(0, 25); ctx.lineTo(-7, 27.5); ctx.quadraticCurveTo(-12.5, 22, -14, 11.5);
+  ctx.lineTo(-36.5, 11.5); ctx.quadraticCurveTo(-38.5, 8.5, -35, 6); ctx.lineTo(-10.5, -14); ctx.bezierCurveTo(-9, -24, -6, -32, 0, -33); ctx.closePath();
+}
+function drawHero() {
+  const body = ctx.createLinearGradient(-37, 0, 37, 0);
+  body.addColorStop(0, '#c3cfdc'); body.addColorStop(.3, '#f3f7fc'); body.addColorStop(.5, '#ffffff'); body.addColorStop(.7, '#f3f7fc'); body.addColorStop(1, '#c3cfdc');
+  ctx.fillStyle = body; ctx.strokeStyle = 'rgba(30,41,59,.55)'; ctx.lineWidth = 1; heroPath(); ctx.fill(); ctx.stroke();
+  const lv = ctx.createLinearGradient(0, -14, 0, 10); lv.addColorStop(0, '#22d3ee'); lv.addColorStop(1, '#6366f1');   // leading-edge livery
+  ctx.strokeStyle = lv; ctx.lineWidth = 2.6; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(11.5, -11.5); ctx.lineTo(33.5, 7); ctx.moveTo(-11.5, -11.5); ctx.lineTo(-33.5, 7); ctx.stroke();
+  ctx.fillStyle = 'rgba(99,102,241,.16)'; ctx.beginPath(); ctx.moveTo(14, 11.5); ctx.lineTo(31, 11.8); ctx.lineTo(28, 9); ctx.lineTo(15, 8.5); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(-14, 11.5); ctx.lineTo(-31, 11.8); ctx.lineTo(-28, 9); ctx.lineTo(-15, 8.5); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.beginPath(); ctx.ellipse(0, -2, 1.8, 16, 0, 0, 7); ctx.fill();            // glossy spine
+  ctx.fillStyle = 'rgba(30,58,138,.55)'; for (let i = 0; i < 6; i++) for (const s of [-1, 1]) { ctx.beginPath(); ctx.arc(s * (4.4 + i * .35), -14 + i * 3.4, .75, 0, 7); ctx.fill(); }   // cabin windows
+  const vz = ctx.createLinearGradient(0, -30, 0, -18); vz.addColorStop(0, '#0f172a'); vz.addColorStop(.55, '#1e3a8a'); vz.addColorStop(1, '#38bdf8');
+  ctx.fillStyle = vz; ctx.beginPath(); ctx.moveTo(0, -30); ctx.bezierCurveTo(4.5, -29, 6, -24, 6, -20); ctx.quadraticCurveTo(0, -17.5, -6, -20);
+  ctx.bezierCurveTo(-6, -24, -4.5, -29, 0, -30); ctx.fill();                                                                // wraparound visor
+  ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.beginPath(); ctx.ellipse(-2.2, -26, 1.1, 2.4, -.4, 0, 7); ctx.fill();
+  ctx.fillStyle = '#e2e8f0'; ctx.strokeStyle = 'rgba(30,41,59,.5)'; ctx.lineWidth = .9;
+  for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(s * 8, 14); ctx.lineTo(s * 12.5, 24); ctx.lineTo(s * 11, 26.5); ctx.lineTo(s * 7, 20); ctx.closePath(); ctx.fill(); ctx.stroke(); }   // twin canted fins
+  for (const s of [-1, 1]) { const ex = s * 4.6, fl = 7 + Math.sin(G.t * 31 + s) * 1.6 + (G.state === 'fly' && !G.touchdown ? 3 : 0);    // rear engines + exhaust glow
+    const gl = ctx.createLinearGradient(0, 22, 0, 22 + fl); gl.addColorStop(0, 'rgba(224,242,254,.95)'); gl.addColorStop(1, 'rgba(56,189,248,0)');
+    ctx.fillStyle = gl; ctx.beginPath(); ctx.moveTo(ex - 2.1, 22); ctx.lineTo(ex, 22 + fl); ctx.lineTo(ex + 2.1, 22); ctx.fill();
+    ctx.fillStyle = '#94a3b8'; ctx.beginPath(); ctx.ellipse(ex, 15.5, 2.5, 7, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.ellipse(ex, 9.4, 1.7, 1.1, 0, 0, 7); ctx.fill(); }
+  ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(-36.6, 9.6, 1.7, 0, 7); ctx.fill();                                 // nav lights
+  ctx.fillStyle = '#22c55e'; ctx.beginPath(); ctx.arc(36.6, 9.6, 1.7, 0, 7); ctx.fill();
+  if (Math.sin(G.t * 9) > .8) { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(0, 25.5, 2.4, 0, 7); ctx.fill(); }      // tail strobe
+}
 function drawPlane() {
+  if (G.crash) {                                                  // fireball and smoke where the two planes met
+    const k = Math.min(1, (G.t - G.crash.t0) / 2), [x, y] = scr(G.crash.d, G.crash.l);
+    for (let i = 0; i < 9; i++) { const a = i * .7 + k * 2, r = (14 + i * 3) * (.5 + k);
+      ctx.globalAlpha = .75 * (1 - k * .6); ctx.fillStyle = i % 3 ? 'rgba(60,60,66,.75)' : '#f97316';
+      ctx.beginPath(); ctx.arc(x + Math.cos(a) * r * .8, y + Math.sin(a) * r * .8 - k * 40, r * .7, 0, 7); ctx.fill(); }
+    ctx.globalAlpha = 1 - k; ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(x, y, 30 * (1 - k * .5), 0, 7); ctx.fill(); ctx.globalAlpha = 1;
+    return;
+  }
   const alt = altitudeFt() / 36000, turb = G.turb > 0 ? Math.sin(G.t * 40) * 14 * G.turb : 0;
   const x = W / 2 + (corridorL(G.d) - G.camL) + G.off + turb, y = PLANE_Y();
   const bank = Math.max(-.45, Math.min(.45, G.vOff / 700)), sc = .82 + alt * .28;
-  ctx.save(); ctx.translate(x + 10 + alt * 34, y + 14 + alt * 40); ctx.rotate(bank * .3); ctx.scale(sc * .9, sc * .9); ctx.fillStyle = 'rgba(0,0,0,.22)'; planePath(); ctx.fill(); ctx.restore();
+  if (G.onCourseOn && !G.touchdown && G.state === 'fly') { const oc = ctx.createRadialGradient(x, y, 18, x, y, 46);   // soft glow while on the airway
+    oc.addColorStop(0, 'rgba(52,211,153,0)'); oc.addColorStop(.65, 'rgba(52,211,153,.22)'); oc.addColorStop(1, 'rgba(52,211,153,0)'); ctx.fillStyle = oc; ctx.beginPath(); ctx.arc(x, y, 46, 0, 7); ctx.fill(); }
+  ctx.save(); ctx.translate(x + 10 + alt * 34, y + 14 + alt * 40); ctx.rotate(bank * .3); ctx.scale(sc * .9, sc * .9); ctx.fillStyle = 'rgba(0,0,0,.22)'; heroPath(); ctx.fill(); ctx.restore();
   const spin = G.spinT > 0 ? (1 - G.spinT / .9) * Math.PI * 2 : 0;
   ctx.save(); ctx.translate(x, y); ctx.rotate(bank * .3 + spin); ctx.scale(sc * (1 - Math.abs(bank) * .25), sc);
-  ctx.fillStyle = '#f5f8fc'; ctx.strokeStyle = '#2b3d55'; ctx.lineWidth = 1.4; planePath(); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = '#1f6feb'; ctx.fillRect(-2.2, -20, 4.4, 34);
-  ctx.fillStyle = '#e63946'; ctx.beginPath(); ctx.moveTo(-5, 24); ctx.lineTo(0, 15); ctx.lineTo(5, 24); ctx.closePath(); ctx.fill();
-  ctx.fillStyle = '#2b3d55'; ctx.beginPath(); ctx.ellipse(0, -24, 3, 4, 0, 0, 7); ctx.fill();
-  ctx.fillStyle = '#9aa8ba'; ctx.fillRect(-15, -4, 5, 9); ctx.fillRect(10, -4, 5, 9);
+  drawHero();
   if (G.iceT > 0) {                                              // frosted wings while iced
-    ctx.globalAlpha = Math.min(1, G.iceT / 1.2) * .7; ctx.fillStyle = '#bfe6ff'; planePath(); ctx.fill();
+    ctx.globalAlpha = Math.min(1, G.iceT / 1.2) * .7; ctx.fillStyle = '#bfe6ff'; heroPath(); ctx.fill();
     ctx.fillStyle = '#ffffff'; for (const [fx, fy] of [[-26, 7], [-18, 4], [20, 4], [27, 7], [-8, 22], [8, 22]]) { ctx.beginPath(); ctx.arc(fx, fy, 2.2, 0, 7); ctx.fill(); }
     ctx.globalAlpha = 1;
   }
   ctx.restore();
   if (G.iceT > 0) label('ICED · steering sluggish', x, y + 52, 11, '#0c4a6e', '800', 'rgba(235,248,255,.9)');
-  if (G.onCourseOn && !G.touchdown && G.state === 'fly') { ctx.strokeStyle = 'rgba(52,211,153,.55)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, 36, 0, 7); ctx.stroke(); }
 }
 function drawCompass() {
   const cx = W - 30, cy = H - 34; ctx.fillStyle = 'rgba(8,20,36,.75)'; ctx.beginPath(); ctx.arc(cx, cy, 19, 0, 7); ctx.fill();
@@ -1451,7 +1726,7 @@ function drawCompass() {
 }
 function render() {
   ctx.save(); if (G.shake > 0) ctx.translate((Math.random() - .5) * 10 * G.shake, (Math.random() - .5) * 10 * G.shake);
-  drawGround(); drawRunway(); drawCorridor(); drawClouds('low'); drawPins(); drawFlyovers(); drawStorms(); drawIce(); drawTornados(); drawTraffic(); drawDrones(); drawPlane(); drawClouds('top'); ctx.restore();
+  drawGround(); drawRunway(); drawCorridor(); drawClouds('low'); drawPins(); drawFlyovers(); drawStorms(); drawIce(); drawTornados(); drawTraffic(); drawDrones(); drawPlane(); drawClouds('top'); drawHint(); ctx.restore();
   const a = altitudeFt() / 36000; if (a > .05) { const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, `rgba(180,215,245,${.35 * a})`); g.addColorStop(.25, 'rgba(180,215,245,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
   if (G.iceT > 0) { const v = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .35, W / 2, H / 2, Math.max(W, H) * .7);
     v.addColorStop(0, 'rgba(200,235,255,0)'); v.addColorStop(1, `rgba(200,235,255,${.45 * Math.min(1, G.iceT / 1.2)})`); ctx.fillStyle = v; ctx.fillRect(0, 0, W, H); }
@@ -1492,17 +1767,21 @@ function buildMenu() {
   const flownRoutes = ROUTES.filter(r => store.get('best_' + r.id, 0) > 0).length;
   $('sbBtn').innerHTML = '🏆 Scoreboard' + (flownRoutes ? ` <span>· ${flownRoutes} / ${ROUTES.length} routes flown</span>` : '');
 }
-function showMenu() { engine(false); setupRoute(ROUTES[todayIdx]); newGame(); buildMenu(); $('hud').style.display = 'none'; $('startOv').style.display = 'flex'; }
+function showMenu() { engine(false); $('tutBox').style.display = 'none'; setupRoute(ROUTES[todayIdx]); newGame(); buildMenu(); $('hud').style.display = 'none'; $('startOv').style.display = 'flex'; }
 function startFlight(r) {
   setupRoute(r); newGame(routeLevel(r)); G.state = 'fly'; last = performance.now();
   const keys = [...new Set(G.flyovers.map(f => f.key))]; G.featured = keys[(store.get('flights', 0) + ROUTES.indexOf(r)) % keys.length];   // one featured sponsor per flight
   const fs = G.flyovers.find(f => f.key === G.featured);
   engine(true); track('flight_start', { route: r.id, level: G.level });
+  const tutOn = tutForce || !store.get('tutorialDone', 0); tutForce = false;
+  if (tutOn) { G.tut = { step: 0, done: false, lastHint: G.t - 1.6 }; showTutStep(); } else $('tutBox').style.display = 'none';
+  $('instr').style.display = tutOn ? 'none' : 'block';
   cityPhoto(r.from.code); cityPhoto(r.to.code);                  // warm up the score card photos
   $('hFrom').textContent = r.from.code; $('hTo').textContent = r.to.code;
-  ['startOv', 'endOv', 'scoreOv', 'tripOv', 'rewardOv', 'sponsorOv'].forEach(i => $(i).style.display = 'none'); $('hud').style.display = 'block'; $('instr').style.display = 'block';
+  ['startOv', 'endOv', 'scoreOv', 'tripOv', 'rewardOv', 'sponsorOv'].forEach(i => $(i).style.display = 'none'); $('hud').style.display = 'block'; $('instr').style.display = (tutForce || !store.get('tutorialDone', 0)) ? 'none' : 'block';
   toast(`🛫 Cleared for takeoff · ${r.from.code} → ${r.to.code} · Level ${G.level}`, 'info', 1800);
-  if (fs) setTimeout(() => { if (G.state === 'fly') toast(`<img class="tphoto" src="${fs.photo}" style="border-color:${fs.ring}" alt=""><div>⭐ <b>Featured sponsor: ${fs.name}</b><small>Double points on your first ${fs.name} flyover (look for ×2)</small></div>`, 'good has-photo', 2400); }, 1900);
+  G.featToast = () => { if (fs && G.state === 'fly') toast(`<img class="tphoto" src="${fs.photo}" style="border-color:${fs.ring}" alt=""><div>⭐ <b>Featured sponsor: ${fs.name}</b><small>Double points on your first ${fs.name} flyover (look for ×2)</small></div>`, 'good has-photo', 2400); };
+  if (!G.tut) setTimeout(() => G.featToast && G.featToast(), 1900);
 }
 $('againBtn').onclick = e => { e.stopPropagation(); track('play_again', { route: RT.id }); startFlight(RT); };
 $('routesBtn').onclick = e => { e.stopPropagation(); $('endOv').style.display = 'none'; showMenu(); };
@@ -1511,9 +1790,10 @@ const rankFor = s => s >= RANK_AT.expert ? 'Expert Test Pilot' : s >= RANK_AT.ca
 const routeLevel = r => { const b = store.get('best_' + r.id, 0); return b >= RANK_AT.captain ? 3 : b >= RANK_AT.second ? 2 : 1; };
 let shareText = '';
 function endGame() {
-  G.state = 'done'; $('hud').style.display = 'none'; engine(false);
+  G.state = 'done'; $('hud').style.display = 'none'; engine(false); $('tutBox').style.display = 'none';
   const notes = [], lvBefore = routeLevel(RT);
-  if (ROUTES.indexOf(RT) === todayIdx && store.get('dailyDone', -9) !== DAY) {          // daily challenge: once a day, builds a streak
+  if (G.crash) notes.push(`💥 Mid-air collision with ${G.crash.tag}. When the red <b>COLLISION!</b> arrow shows, steer clear right away (on Levels 1 and 2 a green arrow shows which way).`);
+  if (ROUTES.indexOf(RT) === todayIdx && store.get('dailyDone', -9) !== DAY && !G.crash) {          // daily challenge: once a day, builds a streak
     const streak = store.get('dailyDone', -9) === DAY - 1 ? store.get('streak', 0) + 1 : 1;
     store.set('dailyDone', DAY); store.set('streak', streak); G.daily = { pts: DAILY_BONUS, streak }; addScore(DAILY_BONUS);
     notes.push(`📅 Today's flight done: <b>+${DAILY_BONUS}</b> · 🔥 ${streak}-day streak. Come back tomorrow for a new route.`);
@@ -1526,7 +1806,9 @@ function endGame() {
     notes.push(G.friend.beaten ? `🎯 You beat your friend's <b>${ch.s.toLocaleString('en-US')}</b>! Share it back.` : `🎯 Your friend's <b>${ch.s.toLocaleString('en-US')}</b> still stands. Fly again!`);
     if (G.friend.beaten) store.set('challenge', null); }
   const lvAfter = routeLevel(RT); if (lvAfter > lvBefore) notes.push(`🔓 <b>Level ${lvAfter}</b> unlocked on ${RT.from.code} → ${RT.to.code}: ${LEVEL_UNLOCK[lvAfter]}.`);
+  if (!pilot() && !G.crash) notes.push(`<span class="pnote">🎖️ Save this ${G.score.toLocaleString('en-US')} and your rewards to a pilot profile <button type="button" id="pNoteBtn">Add email</button></span>`);
   $('endNote').innerHTML = notes.join('<br>'); $('endNote').style.display = notes.length ? 'block' : 'none';
+  if ($('pNoteBtn')) $('pNoteBtn').onclick = ev => { ev.stopPropagation(); showPilot('end'); };
   const nRw = earnedRewards().length; $('rewardBtn').style.display = nRw ? 'block' : 'none'; $('rewardBtn').textContent = `🎁 Claim your ${nRw} reward${nRw > 1 ? 's' : ''}`;
   track('flight_end', { route: RT.id, level: G.level, score: G.score, rank: rankFor(G.score) });
   const rank = rankFor(G.score), game = G, card = () => { if (G === game) $('cardImg').src = buildCard(rank, isBest && prevBest > 0); };
@@ -1557,7 +1839,7 @@ function buildCard(rank, newBest) {
   const g = x.createLinearGradient(0, 0, 0, CH); g.addColorStop(0, '#0d2a4a'); g.addColorStop(.55, '#0a1f37'); g.addColorStop(1, '#061322'); x.fillStyle = g; x.fillRect(0, 0, CW, CH);
   x.fillStyle = '#fff'; x.font = '800 56px sans-serif'; x.textAlign = 'left'; x.fillText('AeroQuest', 70, 104);
   x.fillStyle = '#38bdf8'; x.fillText(RT.region === 'eu' ? ' Europe' : ' USA', 70 + x.measureText('AeroQuest').width, 104);
-  x.font = '500 30px sans-serif'; x.fillStyle = '#9fc3e6'; x.fillText('Can you beat my flight?  ·  Level ' + (G.level || 3), 70, 150);
+  x.font = '500 30px sans-serif'; x.fillStyle = '#9fc3e6'; x.fillText(((pilot() || {}).callsign ? 'Pilot ' + pilot().callsign + '  ·  ' : 'Can you beat my flight?  ·  ') + 'Level ' + (G.level || 3), 70, 150);
   // the route: airport code, city name, then a photo of the city, for both ends
   x.strokeStyle = 'rgba(56,189,248,.55)'; x.lineWidth = 6; x.setLineDash([20, 16]); x.beginPath(); x.moveTo(400, 236); x.bezierCurveTo(460, 176, 620, 176, 680, 236); x.stroke(); x.setLineDash([]);
   x.textAlign = 'center'; x.font = '54px sans-serif'; x.fillText('✈️', 540, 222);
@@ -1583,7 +1865,7 @@ function buildCard(rank, newBest) {
     ['🏆 Triple flyover bonus', G.comboDone ? '+' + FLYOVER_COMBO : null],
     ['⭐ Featured sponsor ×2', (G.flyovers.find(f => f.key === G.featured) || {}).name || null],
     [G.quizRes.length > 1 ? '🧠 Quizzes' : '🏛️ Landmark quiz', quizSummary()],
-    ['🛬 Landing', G.landing ? `${G.landing.label} (+${G.landing.pts})` : '—'],
+    ['🛬 Landing', G.crash ? `💥 Crashed (${G.crash.tag})` : G.landing ? `${G.landing.label} (+${G.landing.pts})` : '—'],
     ['🛋️ Lounge Sky by XEspress', G.lounge.got ? `Yes (+${LOUNGE.pts})` : 'Missed'],
     ['🌦️ Weather hits', String(G.stormHits + G.iceHits + G.tornadoHits)],
     ['✈️ Traffic & drones dodged', `${G.trafficAvoided + G.dronesDodged} / ${G.traffic.length + G.drones.length}`],
@@ -1668,7 +1950,7 @@ $('rewardBtn').onclick = e => { e.stopPropagation();
 function showSponsorView() {
   const s = stats(), ev = s.ev, n = k => (ev[k] || 0).toLocaleString('en-US'), pct = (a, b) => b ? Math.round(100 * a / b) + '%' : '—';
   $('spFunnel').innerHTML = [['Game opens', n('open')], ['Flights started', n('flight_start')], ['Finished', `${n('flight_end')} <small>${pct(ev.flight_end || 0, ev.flight_start || 0)}</small>`],
-    ['Played again', `${n('play_again')} <small>${pct(ev.play_again || 0, ev.flight_end || 0)}</small>`], ['Score shares', n('share')], ['Rewards claimed', n('reward_claim')]]
+    ['Played again', `${n('play_again')} <small>${pct(ev.play_again || 0, ev.flight_end || 0)}</small>`], ['Score shares', n('share')], ['Rewards claimed', n('reward_claim')], ['Email sign-ups', `${n('email_signup')} <small>${pct(ev.email_signup || 0, ev.pilot_view || 0)}</small>`], ['Asked for email', n('pilot_view')], ['Skipped', n('pilot_skip')]]
     .map(([k, v]) => `<div><b>${v}</b>${k}</div>`).join('');
   $('spTable').innerHTML = `<table><tr><th>Sponsor</th><th>Seen</th><th>Flown over</th><th>Claimed</th><th>Shared</th></tr>` +
     sponsorList().map(p => { const o = s.sp[p.key] || {}; return `<tr><td><img src="${p.photo}" style="border-color:${p.ring}" alt="">${p.name}</td><td>${o.seen || 0}</td><td>${o.hit || 0}</td><td>${o.claim || 0}</td><td>${o.shared || 0}</td></tr>`; }).join('') + '</table>';
@@ -1677,6 +1959,8 @@ function showSponsorView() {
   openPanel('sponsorOv');
 }
 $('spBtn').onclick = e => { e.stopPropagation(); showSponsorView(); };
+$('tutBtn').onclick = e => { e.stopPropagation(); tutForce = true; startFlight(ROUTES[todayIdx]); };
+$('tutSkip').onclick = e => { e.stopPropagation(); endTutorial(true); };
 $('spReset').onclick = e => { e.stopPropagation(); store.set('stats', null); $('sponsorOv').style.display = 'none'; showSponsorView(); };
 const AIRPORTS_UI = [...new Map(ROUTES.flatMap(r => [r.from, r.to]).map(a => [a.code, a])).values()];
 $('tripFrom').innerHTML = $('tripTo').innerHTML = AIRPORTS_UI.map(a => `<option value="${a.code}">${a.code} · ${a.city}</option>`).join('');
@@ -1697,12 +1981,38 @@ $('muteBtn').onclick = e => { e.stopPropagation(); muted = !muted; store.set('mu
 window.addEventListener('pagehide', () => { if (G && G.state === 'fly') track('flight_quit', { route: RT.id, progress: Math.round(100 * G.d / WORLD) }); });
 track('open');
 
+/* ---------------- Pilot sign-up (email) ---------------- */
+const EMAIL_URL = '';   // where sign-ups are sent: a form/endpoint that accepts POSTed JSON (Formspree, a Google Apps Script, Mailchimp/Supabase function...)
+const pilot = () => store.get('pilot', null);
+let pilotBack = 'menu';
+function showPilot(from = 'menu') {
+  pilotBack = from; const pl = pilot() || {};
+  $('pCall').value = pl.callsign || ''; $('pEmail').value = pl.email || ''; $('pOptin').checked = !!pl.optin; $('pErr').textContent = '';
+  if (from === 'end') $('endOv').style.display = 'none';
+  $('pilotOv').style.display = 'flex'; track('pilot_view', { from });
+}
+function closePilot() { $('pilotOv').style.display = 'none'; if (pilotBack === 'end' && G && G.state === 'done') $('endOv').style.display = 'flex'; }
+$('pilotForm').onsubmit = e => {
+  e.preventDefault(); e.stopPropagation();
+  const email = $('pEmail').value.trim().toLowerCase(), callsign = $('pCall').value.trim().replace(/[<>]/g, '').slice(0, 16), optin = $('pOptin').checked;
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { $('pErr').textContent = 'Please enter a valid email address.'; $('pEmail').focus(); return; }
+  const rec = { email, callsign, optin, at: new Date().toISOString(), source: pilotBack, flights: store.get('flights', 0) };
+  store.set('pilot', rec); track('email_signup', { optin, source: pilotBack });
+  if (EMAIL_URL) try { fetch(EMAIL_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(rec), keepalive: true }).catch(() => {}); } catch (err) {}
+  closePilot(); sfx('good');
+  toast(`🎖️ <b>Welcome aboard${callsign ? ', ' + callsign : ''}!</b> Your wings are saved`, 'good', 2400);
+  if (pilotBack === 'end') { $('endNote').innerHTML = $('endNote').innerHTML.replace(/<span class="pnote">[\s\S]*?<\/span>/, ''); if (!$('endNote').textContent.trim()) $('endNote').style.display = 'none'; G && G.state === 'done' && ($('cardImg').src = buildCard(rankFor(G.score), false)); }
+};
+$('pSkip').onclick = e => { e.stopPropagation(); store.set('pilotSkips', store.get('pilotSkips', 0) + 1); track('pilot_skip', { from: pilotBack }); closePilot(); };
+function showSplash() { $('splashOv').style.display = 'flex'; track('splash_view'); }
+$('splashStart').onclick = e => { e.stopPropagation(); $('splashOv').style.display = 'none'; sfx('good'); track('splash_start');
+  if (!pilot() && store.get('pilotSkips', 0) < 2) showPilot('menu'); };
 /* ---------------- Boot ---------------- */
 ROUTES.forEach(r => r.quizzes.forEach(q => { if (q.photo) { const i = new Image(); i.src = q.photo; } }));
 FLYOVER_DEFS.forEach(f => photo(f.photo)); [CRUISE, LOBSTER, BURGER, LOUNGE].forEach(f => photo(f.photo));
 ROUTES.forEach(r => (r.flyovers || []).forEach(f => photo(f.photo)));
 setTimeout(() => { try { airPairs(); } catch (e) {} }, 900);   // build the airline route list while the menu is open
-showMenu(); requestAnimationFrame(frame);
+showMenu(); showSplash(); requestAnimationFrame(frame);
 if ('serviceWorker' in navigator && location.protocol === 'https:' && !location.hostname.includes('claude')) {
   try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
 }
