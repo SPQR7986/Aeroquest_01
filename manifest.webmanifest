@@ -1,0 +1,15 @@
+{
+  "name": "AeroQuest Non-Stop",
+  "short_name": "AeroQuest NS",
+  "description": "Fly a 60-second route across the USA. Collect pins, dodge storms, nail the landing.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b1726",
+  "theme_color": "#0b1726",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
