@@ -1,5 +1,5 @@
 // Offline support: caches the game so it opens without a connection.
-const CACHE = 'aeroquest-nonstop-v5';
+const CACHE = 'aeroquest-nonstop-v6';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './copperhead.jpg', './flyover-hotel.jpg', './flyover-gas.jpg', './flyover-golf.jpg', './ardennes.jpg', './flyover-hospital.jpg', './flyover-cruise.jpg', './flyover-lobster.jpg', './flyover-burger.jpg', './flyover-lounge.jpg', './flyover-concert.jpg', './flyover-rental.jpg', './cities.js'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))); self.clients.claim(); });

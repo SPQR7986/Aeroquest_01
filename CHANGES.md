@@ -1,3 +1,19 @@
+# AeroQuest Non-Stop: update 8 (December 18, 2026)
+
+## What changed since update 3 (double-tap boost)
+1. **3× afterburner boost.** Double-tap the plane for 2.5 seconds at 3× speed, with magma-colored afterburner flames.
+2. **Slow down.** Drag back toward the bottom of the screen to brake; the plane returns to normal speed when you let go.
+3. **FLYOVER LOG.** A new page that logs every flyover and keeps a separate points balance for every sponsor, with ☆ favorites, progress bars and a Use button that gives a demo reward code once a balance is high enough. Buttons on the first page, the route menu and the score card.
+4. **My points.** The gift box on the first page is now a real button that opens one bar per sponsor with the points earned.
+5. **Sponsor photos built in.** The flyover circles always show their pictures, even when `index.html` is opened by itself.
+6. **Symmetrical buttons.** Every page now has one full-width button per row or two equal buttons side by side. "How to fly" is now "🎓 Flight school" and "City progress report" is now "🏆 City progress".
+7. **Cache refresh.** The offline cache version in `sw.js` is now `v6`.
+
+## Files changed
+- `index.html`
+- `sw.js` (cache version only)
+- `README.md`, `README.txt`, `CHANGES.md` (notes)
+
 # AeroQuest Non-Stop: update 1
 
 ## What changed

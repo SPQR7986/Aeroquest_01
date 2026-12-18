@@ -84,6 +84,8 @@ Each phone remembers its own flight count and best scores. When you test with 50
 CC0 and public domain mean no permission or credit is legally required. The credits are listed here as good practice.
 
 ## Flyover bonuses
+The sponsor photos are also built into `index.html` (the `PX` list near the top of the script, 160 px each), so every flyover circle shows its picture even when `index.html` is opened on its own. The `flyover-*.jpg` files stay in the folder for the offline cache and for editing.
+
 **Skyline Suites hotels (+400 each) sit on real cities** the airway passes over: big cities first (Omaha, St. Louis, Frankfurt, Atlantic City...), then smaller real towns, up to 5 per route. The hotel's name shows above the badge and the city's name below it. A city only counts if the plane can reach it from the airway, so cities far off the route (Washington, Charleston) don't get one. Where a hotel lands on a pin, the gas station or the golf course, those step aside. Change the limits in `HOTEL_MAX`, `HOTEL_REACH` and `HOTEL_GAP`, or add towns to a route's `cities` list.
 Each route also has one Mesa Fuel (+350) and one Birdie Bay Golf (+300, or +700 for a bullseye), plus +500 for hitting a hotel, the gas station and the golf course in one flight.
 The New York → Miami route also has the **Lumen Ridge Medical Center** hospital flyover (+500), pinned to West Palm Beach on the final approach. Route-only flyovers live in that route's `flyovers:` list and use real map coordinates (`lat`, `lng`).
@@ -131,9 +133,14 @@ Right after Start, players see **Get your pilot wings**: an optional callsign, t
 **Where the emails go:** until you set `EMAIL_URL` in `index.html`, sign-ups are kept only on the player's phone. Point it at a form service that accepts JSON (for example a free Formspree form or a Google Apps Script that writes to a Google Sheet) to collect them. Add a privacy policy link before launching publicly.
 
 ## Flight school and steering hints
-- **Flight school** runs on a player's first flight (and any time from **🎓 How to fly** on the route menu). The plane slows down and a green box walks through three steps: drag right, drag left, then steer back onto the dashed airway. Skip is always there.
+- **Flight school** runs on a player's first flight (and any time from **🎓 Flight school** on the route menu). The plane slows down and a green box walks through three steps: drag right, drag left, then steer back onto the dashed airway. Skip is always there.
 - **Steering hints:** a fingerprint pulses on the airplane for 0.75 seconds to draw the eye, then a green fingertip swipes left or right with arrows and "Drag right ▶" / "◀ Drag left".
 - Hints appear during flight school, when a plane is on a collision course (Levels 1 and 2, pointing the safest way), and on Level 1 to point new pilots toward the next badge or back to the airway. Level 3 gives no hints, which is part of what makes Expert Test Pilot hard.
+
+## Speed boost and slowing down
+- **Double-tap the plane** (double-click on a computer) for a 2.5-second **3× afterburner boost** with magma-colored flames and a short cooldown. Change it in `BOOST` in `index.html` (`mult` is the speed, `time` the length in seconds).
+- **Drag back** toward the bottom of the screen to slow down; let go and the plane returns to normal speed.
+- The boost switches off when braking and on final approach, so landings stay fair.
 
 ## The airplane
 The player flies a futuristic blended-wing airliner: glossy white body, cyan-to-indigo leading edges, a wraparound cockpit visor, cabin windows, twin tail fins, two rear engines with a glowing exhaust, and red/green/white navigation lights. A soft green glow under it means you're on the airway. The progress bar at the top uses the same plane. Other airplanes crossing your path stay regular airliners. The drawing is `drawHero()` in `index.html`.
@@ -154,19 +161,26 @@ Every route starts at **Level 1** (3 storms, 3 crossing planes, 3 drones, no ice
 
 ## Rewards, sponsor view and analytics
 - **🎁 Claim your rewards** on the end screen lists the rewards earned that flight. Claim gives a demo code to "show at checkout".
-- **📊 Sponsor view** (link under the Scoreboard button, and a button on the investor overview) shows what a sponsor would buy: game opens, flights started and finished, play-again rate, shares, rewards claimed, and for every sponsor how often it was seen, flown over, claimed and shared. It also lists the most-requested trips from "Flying today?".
+- **📊 Sponsor view** (button next to 🎓 Flight school on the route menu, and a button on the investor overview) shows what a sponsor would buy: game opens, flights started and finished, play-again rate, shares, rewards claimed, and for every sponsor how often it was seen, flown over, claimed and shared. It also lists the most-requested trips from "Flying today?".
 - These numbers come from play on the device you're holding. To count every player, set `ANALYTICS_URL` near the top of the sound/analytics section in `index.html` to an endpoint that accepts JSON (a free PostHog, Plausible or Supabase setup works). Every event is sent there: open, flight_start, flight_end, flight_quit (with how far they got), play_again, share, reward_claim, route_request, and the sponsor events.
 - A shared leaderboard across all players also needs that kind of server. The scoreboard is per device until then.
+
+## FLYOVER LOG and sponsor points
+- Every flyover adds its points to **that sponsor's own balance**: Skyline Suites points stay Skyline Suites points, Mileway Car Rental points stay Mileway points. Players save up with the brands they actually use.
+- **🗂️ FLYOVER LOG** (button on the first page under Start, on the route menu next to Scoreboard, and on the score card) shows the total, a balance and progress bar for every sponsor, ☆ favorites pinned to the top, and the **OFFICIAL LOG** of every flyover (date, route, points) and every redemption.
+- **Use:** once a sponsor's balance reaches 5× its flyover value (`REDEEM_X`; for example 2,000 points for the Skyline Suites suite upgrade), the Use button gives a demo code and records the spend in the log.
+- **🎁 My points** (the gift box on the first page) shows one bar per sponsor with the points earned, no dates.
+- Points are saved on the player's device for now. Sponsors are fictional demos and points have no cash value; real rewards need a signed agreement with each brand and a server that keeps every player's log. Point and redeem events are sent to `ANALYTICS_URL` (`points_earned`, `points_redeem`, `points_view`) when it is set.
 
 ## Flying today?
 The ✈️ button on the route menu lets players pick their trip. If it exists it starts; if not, the request is saved (it shows up in the sponsor view) and they're offered the other direction or today's route. In the full Aerostart app this is where a live flight lookup (flight number → route) would plug in.
 
 ## Score card
-At the end of a flight the game draws a 1080 × 1920 score card (9:16, the TikTok / Reels / Stories size) with both airport codes, both city names and a photo of each city, then the score, rank and a line for every bonus. **Share score** sends it as a picture. The **🏆 City progress report** button next to Share score opens the scoreboard; its Back button returns to the score card.
+At the end of a flight the game draws a 1080 × 1920 score card (9:16, the TikTok / Reels / Stories size) with both airport codes, both city names and a photo of each city, then the score, rank and a line for every bonus. **Share score** sends it as a picture. The **🏆 City progress** button next to Share score opens the scoreboard; its Back button returns to the score card. Below them, **🗂️ FLYOVER LOG** opens the player's points.
 The city photos are stored as text inside `cities.js` so the card can still be saved when the game is opened straight from a file on your computer. Keep `cities.js` next to `index.html`.
 
 ## Scoreboard
-The 🏆 Scoreboard button at the bottom of the route menu (and the 🏆 City progress report button next to Share score) shows the best score on every route (0 until a route is flown), with its rank, the date it was set and how many times the route was flown. Tap a route on the scoreboard to fly it.
+The 🏆 Scoreboard button at the bottom of the route menu (and the 🏆 City progress button next to Share score) shows the best score on every route (0 until a route is flown), with its rank, the date it was set and how many times the route was flown. Tap a route on the scoreboard to fly it.
 Scores are saved in each phone's browser, so every player sees their own bests. A shared leaderboard across all players would need a small online database.
 
 ## Crossing traffic flight labels
