@@ -1,6 +1,6 @@
 /* ---------------- TikTok interface: everything the web game does with HTML, drawn on the canvas ---------------- */
 const FONT = '-apple-system, Segoe UI, Roboto, sans-serif';
-const HUD_H = 62, HUD_FADE = SAFE.top + HUD_H + 8;   // map labels fade out under the score bar
+const HUD_H = 62, HUD_FADE = BAR.y + HUD_H + 8;   // map labels fade out under the score bar
 const INK = '#0f172a', MUTED = '#64748b', BLUE = '#1f6feb', TONE = { good: '#15803d', info: '#1e3a8a', bad: '#b91c1c' };
 let screen = 'menu', routeIdx = todayIdx, last = null;
 let buttons = [], pressed = null, drag = null, concert = null, result = null;
@@ -49,7 +49,7 @@ function drawToast(dt) {
   c.t += dt; const life = TQ.queue.length ? Math.min(c.ms, 1.3) : c.ms;
   if (c.t > life + .2) { TQ.cur = null; return; }
   const w = Math.min(W - 24, 350), tx = c.img ? 58 : 14, a = wrapText(c.title, w - tx - 14, 14, '700'), b = c.sub ? wrapText(c.sub, w - tx - 14, 11.5) : [];
-  const h = Math.max(c.img ? 52 : 0, 18 + a.length * 18 + b.length * 15), x = (W - w) / 2, y = SAFE.top + HUD_H + 10;
+  const h = Math.max(c.img ? 52 : 0, 18 + a.length * 18 + b.length * 15), x = (W - w) / 2, y = Math.max(BAR.y + HUD_H + 8, SAFE.top);
   ctx.save(); ctx.globalAlpha = c.t > life ? 1 - (c.t - life) / .2 : Math.min(1, c.t / .12);
   box(x, y, w, h, 13, 'rgba(255,255,255,.96)', TONE[c.cls]);
   if (c.img) drawPhotoBadge(photo(c.img.src), x + 31, y + h / 2, 19, c.img.ring);
@@ -62,7 +62,7 @@ function drawToast(dt) {
 /* ---- Score bar ---- */
 function updateHud() {}                           // the bar is redrawn every frame below
 function drawHud() {
-  const x = 10, y = SAFE.top, w = W - 20;
+  const { x, y, w } = BAR;
   box(x, y, w, HUD_H, 14, 'rgba(8,20,36,.82)');
   const a = altitudeFt(), alt = a >= 18000 ? 'FL' + String(Math.round(a / 100)).padStart(3, '0') : num(a) + ' ft';
   [['SCORE', num(G.score)], ['PINS', `${G.pinsGot} / ${G.pins.length}`], ['ALTITUDE', alt]].forEach(([k, v], i) => {

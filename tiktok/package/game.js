@@ -9,12 +9,21 @@ const performance = { now: () => Date.now() };   // the runtime has no guarantee
 // Screen. The first canvas the runtime creates is the one players see.
 const cv = tt.createCanvas(), ctx = cv.getContext('2d');
 let W = 0, H = 0, SAFE = { top: 0, bottom: 0 };   // SAFE.top: first row clear of the notch and TikTok's own ••• / ✕ buttons
+let BAR = { x: 10, y: 0, w: 0 };                  // where the score bar goes: left of TikTok's buttons if it fits, else below them
+function tiktokButtons(info) {                    // where TikTok's ••• / ✕ buttons are, or null when it doesn't say
+  try {
+    const m = tt.getMenuButtonBoundingClientRect(), k = m.right > W + 1 ? 1 / (info.pixelRatio || 1) : 1;   // iPhones answer in screen pixels, not in the units used everywhere else
+    const b = { left: m.left * k, top: m.top * k, bottom: m.bottom * k };
+    return b.bottom > 0 && b.bottom < H * .25 && b.top < b.bottom && b.left > W * .4 && b.left < W ? b : null;
+  } catch (e) { return null; }
+}
 function resize() {
   const info = tt.getSystemInfoSync(), dpr = Math.min(info.pixelRatio || 1, 2), sa = info.safeArea || {};
   W = info.windowWidth; H = info.windowHeight;
-  let top = sa.top || 0;
-  try { const m = tt.getMenuButtonBoundingClientRect(); if (m && m.bottom > 0) top = Math.max(top, m.bottom); } catch (e) {}
-  SAFE = { top: top + 8, bottom: Math.min(H, sa.bottom || H) };
+  const inset = sa.top || 0, m = tiktokButtons(info);
+  SAFE = { top: (m ? Math.max(inset, m.bottom) : inset + 40) + 8, bottom: Math.min(H, sa.bottom || H) };
+  const room = m ? m.left - 18 : 0;
+  BAR = room >= 255 ? { x: 10, y: Math.max(inset, m.top - 4), w: room } : { x: 10, y: SAFE.top, w: W - 20 };
   cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
 resize();
@@ -1585,7 +1594,7 @@ function drawOut() {                              // no free flights left: wait,
 }
 /* ---------------- TikTok interface: everything the web game does with HTML, drawn on the canvas ---------------- */
 const FONT = '-apple-system, Segoe UI, Roboto, sans-serif';
-const HUD_H = 62, HUD_FADE = SAFE.top + HUD_H + 8;   // map labels fade out under the score bar
+const HUD_H = 62, HUD_FADE = BAR.y + HUD_H + 8;   // map labels fade out under the score bar
 const INK = '#0f172a', MUTED = '#64748b', BLUE = '#1f6feb', TONE = { good: '#15803d', info: '#1e3a8a', bad: '#b91c1c' };
 let screen = 'menu', routeIdx = todayIdx, last = null;
 let buttons = [], pressed = null, drag = null, concert = null, result = null;
@@ -1634,7 +1643,7 @@ function drawToast(dt) {
   c.t += dt; const life = TQ.queue.length ? Math.min(c.ms, 1.3) : c.ms;
   if (c.t > life + .2) { TQ.cur = null; return; }
   const w = Math.min(W - 24, 350), tx = c.img ? 58 : 14, a = wrapText(c.title, w - tx - 14, 14, '700'), b = c.sub ? wrapText(c.sub, w - tx - 14, 11.5) : [];
-  const h = Math.max(c.img ? 52 : 0, 18 + a.length * 18 + b.length * 15), x = (W - w) / 2, y = SAFE.top + HUD_H + 10;
+  const h = Math.max(c.img ? 52 : 0, 18 + a.length * 18 + b.length * 15), x = (W - w) / 2, y = Math.max(BAR.y + HUD_H + 8, SAFE.top);
   ctx.save(); ctx.globalAlpha = c.t > life ? 1 - (c.t - life) / .2 : Math.min(1, c.t / .12);
   box(x, y, w, h, 13, 'rgba(255,255,255,.96)', TONE[c.cls]);
   if (c.img) drawPhotoBadge(photo(c.img.src), x + 31, y + h / 2, 19, c.img.ring);
@@ -1647,7 +1656,7 @@ function drawToast(dt) {
 /* ---- Score bar ---- */
 function updateHud() {}                           // the bar is redrawn every frame below
 function drawHud() {
-  const x = 10, y = SAFE.top, w = W - 20;
+  const { x, y, w } = BAR;
   box(x, y, w, HUD_H, 14, 'rgba(8,20,36,.82)');
   const a = altitudeFt(), alt = a >= 18000 ? 'FL' + String(Math.round(a / 100)).padStart(3, '0') : num(a) + ' ft';
   [['SCORE', num(G.score)], ['PINS', `${G.pinsGot} / ${G.pins.length}`], ['ALTITUDE', alt]].forEach(([k, v], i) => {
