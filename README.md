@@ -200,6 +200,6 @@ TikTok stopped accepting HTML games in September 2026, so `index.html` can't be 
 | `tiktok/build.mjs` | Builds the package. It copies the flight itself from `index.html`, so both versions fly the same |
 | `tiktok/preview.html` | Plays the package in a normal browser, for a quick look |
 
-After changing `index.html` or `tiktok/src/`, run `node tiktok/build.mjs`. To put your app's client key in the package, run `TIKTOK_CLIENT_KEY=your_key node tiktok/build.mjs`. The client key is public; never put the client **secret** in this folder.
+After changing `index.html` or `tiktok/src/`, run `node tiktok/build.mjs`. The package carries Aerostart's client key, which is public. Never put the client **secret** in this folder.
 
-To check and try it on a phone: `npm install -g @ttmg/cli`, then from `tiktok/package/` run `ttmg check` and `ttmg dev --client-key your_key`.
+To check and try it on a phone: `npm install -g @ttmg/cli`, then from `tiktok/package/` run `ttmg check` and `ttmg dev --client-key mgqzb1lor5vuulwf`.
