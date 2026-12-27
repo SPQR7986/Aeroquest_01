@@ -187,3 +187,19 @@ Scores are saved in each phone's browser, so every player sees their own bests. 
 Every crossing plane shows a real-world flight, e.g. `ATL → AMS` (Atlanta → Amsterdam). The game picks flights whose real great-circle path passes near the point where the plane crosses you and that head the same way the plane moves on screen, using a list of 173 airports and only realistic airline routes. Picks are random each flight, so labels change from game to game.
 To add airports or routes, edit `AIRPORTS` and `ROUTE_NET` in `index.html`.
 
+---
+
+# TikTok version
+
+TikTok stopped accepting HTML games in September 2026, so `index.html` can't be uploaded there. The `tiktok/` folder holds a native version.
+
+| Path | What it is |
+|---|---|
+| `tiktok/package/` | The package to upload to TikTok. Built, so don't edit it by hand |
+| `tiktok/src/` | The parts made for TikTok: screen, touch, storage, sound, menus |
+| `tiktok/build.mjs` | Builds the package. It copies the flight itself from `index.html`, so both versions fly the same |
+| `tiktok/preview.html` | Plays the package in a normal browser, for a quick look |
+
+After changing `index.html` or `tiktok/src/`, run `node tiktok/build.mjs`. To put your app's client key in the package, run `TIKTOK_CLIENT_KEY=your_key node tiktok/build.mjs`. The client key is public; never put the client **secret** in this folder.
+
+To check and try it on a phone: `npm install -g @ttmg/cli`, then from `tiktok/package/` run `ttmg check` and `ttmg dev --client-key your_key`.
