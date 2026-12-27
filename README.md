@@ -197,6 +197,7 @@ TikTok stopped accepting HTML games in September 2026, so `index.html` can't be 
 |---|---|
 | `tiktok/package/` | The package to upload to TikTok. Built, so don't edit it by hand |
 | `tiktok/src/` | The parts made for TikTok: screen, touch, storage, sound, menus |
+| `tiktok/src/daily.js` | Daily flights and the point chest. The numbers to adjust (free flights, extra flight price, daily maximum) are at the top |
 | `tiktok/build.mjs` | Builds the package. It copies the flight itself from `index.html`, so both versions fly the same |
 | `tiktok/preview.html` | Plays the package in a normal browser, for a quick look |
 

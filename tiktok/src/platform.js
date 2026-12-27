@@ -6,12 +6,21 @@ const performance = { now: () => Date.now() };   // the runtime has no guarantee
 // Screen. The first canvas the runtime creates is the one players see.
 const cv = tt.createCanvas(), ctx = cv.getContext('2d');
 let W = 0, H = 0, SAFE = { top: 0, bottom: 0 };   // SAFE.top: first row clear of the notch and TikTok's own ••• / ✕ buttons
+let BAR = { x: 10, y: 0, w: 0 };                  // where the score bar goes: left of TikTok's buttons if it fits, else below them
+function tiktokButtons(info) {                    // where TikTok's ••• / ✕ buttons are, or null when it doesn't say
+  try {
+    const m = tt.getMenuButtonBoundingClientRect(), k = m.right > W + 1 ? 1 / (info.pixelRatio || 1) : 1;   // iPhones answer in screen pixels, not in the units used everywhere else
+    const b = { left: m.left * k, top: m.top * k, bottom: m.bottom * k };
+    return b.bottom > 0 && b.bottom < H * .25 && b.top < b.bottom && b.left > W * .4 && b.left < W ? b : null;
+  } catch (e) { return null; }
+}
 function resize() {
   const info = tt.getSystemInfoSync(), dpr = Math.min(info.pixelRatio || 1, 2), sa = info.safeArea || {};
   W = info.windowWidth; H = info.windowHeight;
-  let top = sa.top || 0;
-  try { const m = tt.getMenuButtonBoundingClientRect(); if (m && m.bottom > 0) top = Math.max(top, m.bottom); } catch (e) {}
-  SAFE = { top: top + 8, bottom: Math.min(H, sa.bottom || H) };
+  const inset = sa.top || 0, m = tiktokButtons(info);
+  SAFE = { top: (m ? Math.max(inset, m.bottom) : inset + 40) + 8, bottom: Math.min(H, sa.bottom || H) };
+  const room = m ? m.left - 18 : 0;
+  BAR = room >= 255 ? { x: 10, y: Math.max(inset, m.top - 4), w: room } : { x: 10, y: SAFE.top, w: W - 20 };
   cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
 resize();

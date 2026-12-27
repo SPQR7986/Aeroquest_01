@@ -1,6 +1,6 @@
 /* ---------------- TikTok interface: everything the web game does with HTML, drawn on the canvas ---------------- */
 const FONT = '-apple-system, Segoe UI, Roboto, sans-serif';
-const HUD_H = 62, HUD_FADE = SAFE.top + HUD_H + 8;   // map labels fade out under the score bar
+const HUD_H = 62, HUD_FADE = BAR.y + HUD_H + 8;   // map labels fade out under the score bar
 const INK = '#0f172a', MUTED = '#64748b', BLUE = '#1f6feb', TONE = { good: '#15803d', info: '#1e3a8a', bad: '#b91c1c' };
 let screen = 'menu', routeIdx = todayIdx, last = null;
 let buttons = [], pressed = null, drag = null, concert = null, result = null;
@@ -49,7 +49,7 @@ function drawToast(dt) {
   c.t += dt; const life = TQ.queue.length ? Math.min(c.ms, 1.3) : c.ms;
   if (c.t > life + .2) { TQ.cur = null; return; }
   const w = Math.min(W - 24, 350), tx = c.img ? 58 : 14, a = wrapText(c.title, w - tx - 14, 14, '700'), b = c.sub ? wrapText(c.sub, w - tx - 14, 11.5) : [];
-  const h = Math.max(c.img ? 52 : 0, 18 + a.length * 18 + b.length * 15), x = (W - w) / 2, y = SAFE.top + HUD_H + 10;
+  const h = Math.max(c.img ? 52 : 0, 18 + a.length * 18 + b.length * 15), x = (W - w) / 2, y = Math.max(BAR.y + HUD_H + 8, SAFE.top);
   ctx.save(); ctx.globalAlpha = c.t > life ? 1 - (c.t - life) / .2 : Math.min(1, c.t / .12);
   box(x, y, w, h, 13, 'rgba(255,255,255,.96)', TONE[c.cls]);
   if (c.img) drawPhotoBadge(photo(c.img.src), x + 31, y + h / 2, 19, c.img.ring);
@@ -62,7 +62,7 @@ function drawToast(dt) {
 /* ---- Score bar ---- */
 function updateHud() {}                           // the bar is redrawn every frame below
 function drawHud() {
-  const x = 10, y = SAFE.top, w = W - 20;
+  const { x, y, w } = BAR;
   box(x, y, w, HUD_H, 14, 'rgba(8,20,36,.82)');
   const a = altitudeFt(), alt = a >= 18000 ? 'FL' + String(Math.round(a / 100)).padStart(3, '0') : num(a) + ' ft';
   [['SCORE', num(G.score)], ['PINS', `${G.pinsGot} / ${G.pins.length}`], ['ALTITUDE', alt]].forEach(([k, v], i) => {
@@ -73,6 +73,7 @@ function drawHud() {
   ctx.save(); ctx.translate(bx + bw * p, by); ctx.rotate(Math.PI / 2); ctx.scale(.27, .27); ctx.fillStyle = '#fff'; heroPath(); ctx.fill(); ctx.restore();
   const s = 42, yy = SAFE.bottom - s - 12;
   button('pause', 12, yy, s, s, pause, () => { box(12, yy, s, s, 21, 'rgba(8,20,36,.75)'); ctx.fillStyle = '#fff'; ctx.fillRect(12 + 14, yy + 13, 5, 16); ctx.fillRect(12 + 23, yy + 13, 5, 16); });
+  drawChestChip(12, yy - 56);
   if (G.t < 6) drawControls(SAFE.bottom - 128);
 }
 function soundButton(x, y, w, h) { textButton('sound', muted ? 'Sound: off' : 'Sound: on', x, y, w, h, () => { muted = !muted; store.set('muted', muted); if (!muted) sfx('pin'); }); }
@@ -105,20 +106,22 @@ function arrow(name, x, y, dir) {
 function drawMenu() {
   shade(.58);
   const w = Math.min(W - 32, 360), x = (W - w) / 2, cx = W / 2, r = RT, today = routeIdx === todayIdx, done = store.get('dailyDone', -9) === DAY;
-  const top = Math.max(SAFE.top + 20, (SAFE.top + SAFE.bottom) / 2 - 270);
+  const small = SAFE.bottom - SAFE.top < 565, top = small ? SAFE.top + 8 : Math.max(SAFE.top + 20, (SAFE.top + SAFE.bottom) / 2 - 270);
   text('Aerostart', cx, top + 30, 46, '#fff', '900');
-  text('Collect pins, dodge storms, nail the landing', cx, top + 66, 14, '#e2e8f0', '600', 'center', w);
-  const y = top + 96, h = 316;
+  if (!small) text('Collect pins, dodge storms, nail the landing', cx, top + 66, 14, '#e2e8f0', '600', 'center', w);
+  const y = top + (small ? 66 : 96), h = small ? 346 : 372;
   box(x, y, w, h, 22, '#fff');
   text(today ? (done ? "TODAY'S FLIGHT · DONE" : `TODAY'S FLIGHT · +${DAILY_BONUS}`) : `ROUTE ${routeIdx + 1} OF ${ROUTES.length}`, cx, y + 24, 11.5, today ? '#b45309' : MUTED, '800');
   text(`${r.from.code} → ${r.to.code}`, cx, y + 62, 34, INK, '900'); text(`${r.from.city} → ${r.to.city}`, cx, y + 94, 14, MUTED, '600', 'center', w - 100);
   arrow('prev', x + 28, y + 68, -1); arrow('next', x + w - 28, y + 68, 1);
   text(`Level ${routeLevel(r)}   ·   Best ${num(store.get('best_' + r.id, 0))}`, cx, y + 124, 14, INK, '700');
-  textButton('fly', 'Fly', x + 20, y + 146, w - 40, 56, () => store.get('lessonSeen', 0) >= LESSON_VERSION ? startFlight() : startLesson(), true);
+  button('fly', x + 20, y + 146, w - 40, 56, () => store.get('lessonSeen', 0) >= LESSON_VERSION ? tryFly() : startLesson(), () => {
+    box(x + 20, y + 146, w - 40, 56, 14, BLUE); text(freeLeft() ? 'Fly' : 'Get more flights', cx, y + 166, 19, '#fff', '900'); text(flightsLabel(), cx, y + 187, 12.5, '#dbeafe', '700', 'center', w - 56); });
   textButton('school', 'How to fly', x + 20, y + 214, (w - 50) / 2, 44, startLesson);
   soundButton(x + 30 + (w - 50) / 2, y + 214, (w - 50) / 2, 44);
+  chestRow(x + 14, y + 270, w - 28);
   const st = streakNow(), n = store.get('flights', 0);
-  text(n ? `${n} flight${n === 1 ? '' : 's'} flown${st ? ` · ${st}-day streak` : ''}` : 'Your first flight starts with a short lesson', cx, y + 286, 12.5, MUTED);
+  if (!small) text(n ? `${bank ? `${num(bank)} points to spend` : `${n} flight${n === 1 ? '' : 's'} flown`}${st ? ` · ${st}-day streak` : ''}` : 'Your first flight starts with a short lesson', cx, y + 353, 12.5, MUTED);
   ['Game demo. Sponsors and rewards are fictional.', 'Contains flashing lights.'].forEach((l, i) => text(l, cx, y + h + 24 + i * 17, 11.5, '#e2e8f0'));
 }
 
@@ -162,18 +165,20 @@ function drawEnd() {
   shade(.5);
   const w = Math.min(W - 32, 360), x = (W - w) / 2, cx = W / 2, notes = result.notes.flatMap(n => wrapText(n, w - 40, 12.5, '700'));
   const rows = [['Landing', G.landing ? `${G.landing.label} (+${G.landing.pts})` : 'Not landed'], ['Pins', `${G.pinsGot} / ${G.pins.length}`],
-    ['Sponsor flyovers', `${G.flyGot} (+${num(G.flyPts)})`], ['Storms hit', String(G.stormHits + G.iceHits + G.tornadoHits)], ['Best on this route', num(result.best)]];
-  const h = 176 + rows.length * 27 + notes.length * 17 + 134, y = Math.max(SAFE.top + 4, (SAFE.top + SAFE.bottom - h) / 2);
+    ['Sponsor flyovers', `${G.flyGot} (+${num(G.flyPts)})`], ['Into your chest', `+${num(flownOver().pts)}`], ['Storms hit', String(G.stormHits + G.iceHits + G.tornadoHits)], ['Best on this route', num(result.best)]];
+  const gap = Math.max(20, Math.min(27, (SAFE.bottom - SAFE.top - 328 - notes.length * 17) / rows.length));   // closer rows on small phones
+  const h = 176 + rows.length * gap + notes.length * 17 + 144, y = Math.max(SAFE.top + 4, (SAFE.top + SAFE.bottom - h) / 2);
   box(x, y, w, h, 22, '#fff');
   text(`${RT.from.code} → ${RT.to.code}`, cx, y + 26, 14, MUTED, '800');
   text(G.crash ? 'Mid-air collision' : 'Flight complete', cx, y + 54, 22, G.crash ? TONE.bad : INK, '900');
   text(num(G.score), cx, y + 98, 48, BLUE, '900');
   text(result.isBest ? `${result.rank} · New best!` : result.rank, cx, y + 136, 15, INK, '800');
   let ty = y + 172;
-  for (const [k, v] of rows) { text(k, x + 20, ty, 14, MUTED, '600', 'left'); text(v, x + w - 20, ty, 14, INK, '800', 'right'); ty += 27; }
+  for (const [k, v] of rows) { text(k, x + 20, ty, 14, MUTED, '600', 'left'); text(v, x + w - 20, ty, 14, INK, '800', 'right'); ty += gap; }
   for (const l of notes) { text(l, cx, ty, 12.5, '#b45309', '700'); ty += 17; }
-  textButton('again', 'Fly again', x + 20, y + h - 124, w - 40, 54, startFlight, true);
-  textButton('routes', 'Choose a route', x + 20, y + h - 60, w - 40, 44, showMenu);
+  text(flightsLabel(), cx, y + h - 132, 12.5, MUTED, '700');
+  textButton('again', freeLeft() ? 'Fly again' : 'Get more flights', x + 20, y + h - 118, w - 40, 54, tryFly, true);
+  textButton('routes', 'Choose a route', x + 20, y + h - 56, w - 40, 44, showMenu);
 }
 
 /* ---- Touch ---- */
@@ -211,7 +216,8 @@ tt.onShow(() => { hidden = false; last = null; });
 /* ---- Loop ---- */
 function frame(now) {
   const dt = last === null ? 0 : Math.max(0, Math.min(.05, (now - last) / 1000)); last = now;
-  if ((screen === 'fly' || screen === 'lesson') && G.state === 'fly') update(dt);
+  if (screen !== 'fly' && screen !== 'pause' && DAY !== dayNow()) newDay();
+  if ((screen === 'fly' || screen === 'lesson') && G.state === 'fly') { const flying = screen === 'fly'; update(dt); if (flying) fillChest(); }
   else if (screen === 'menu') { G.t += dt; G.d = (G.d + dt * 25) % 900; G.camL = corridorL(G.d); }   // gentle drift behind the menu
   buttons = [];
   render();
@@ -219,6 +225,8 @@ function frame(now) {
   else if (screen === 'end') drawEnd();
   else if (screen === 'lesson') drawLesson(dt);
   else if (screen === 'ready') drawReady();
+  else if (screen === 'chest') drawChest(dt);
+  else if (screen === 'out') drawOut();
   else { drawHud(); drawToast(screen === 'fly' ? dt : 0);
     if (screen === 'pause') { buttons = []; drawPause(); } else if (concert) { buttons = []; drawConcert(dt); } }
   music(!hidden && screen === 'fly' && G.state === 'fly' && !G.crash);

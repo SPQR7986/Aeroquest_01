@@ -77,7 +77,7 @@ function startLesson() {
 }
 function endLesson(skipped) {
   store.set('lessonSeen', LESSON_VERSION); track('tutorial_' + (skipped ? 'skipped' : 'done'));
-  if (skipped) startFlight(); else { screen = 'ready'; drag = null; engine(false); }
+  if (skipped) tryFly(); else { screen = 'ready'; drag = null; engine(false); }
 }
 function drawLesson(dt) {
   const T = G.tut, st = LESSON[T.step], p = planeScreen();
@@ -132,5 +132,5 @@ function drawReady() {                            // after the lesson: what to f
     items.forEach(([k, s], i) => { const ix = x + 14 + (w - 28) * (i * 2 + 1) / 6; THINGS[k](ix, ry + 63); text(s, ix, ry + 107, 13, INK, '700'); }); };
   row(y + 60, 'Fly over these', '#15803d', '#dcfce7', [['pin', 'Pins'], ['sponsor', 'Sponsors'], ['airway', 'Blue line']]);
   row(y + 192, 'Steer around these', '#b91c1c', '#fee2e2', [['storm', 'Storms'], ['drone', 'Drones'], ['plane', 'Planes']]);
-  textButton('start', 'Start flying', x + 20, y + h - 70, w - 40, 56, () => { startFlight(); G.coach = true; }, true);
+  textButton('start', 'Start flying', x + 20, y + h - 70, w - 40, 56, () => { if (tryFly()) G.coach = true; }, true);
 }

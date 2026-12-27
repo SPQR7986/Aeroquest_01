@@ -1,3 +1,18 @@
+# Aerostart: TikTok version 5, score bar at the top (December 27, 2026)
+
+- The score bar now sits at the very top, left of TikTok's ••• / ✕ buttons, with messages right under it. On narrow phones it goes just below the buttons.
+- It sat a third of the way down on iPhones because TikTok gives the position of its buttons in screen pixels there. The game now converts it, which also moves the lesson card and menus up.
+- The preview's "next day" button moved to the left edge.
+
+# Aerostart: TikTok version 4, daily flights and point chests (December 27, 2026)
+
+- Everyone gets 5 free flights a day. They come back at the player's midnight. The lesson is always free.
+- Sponsors and pins the player flies over fill a chest. It opens the next day with a short summary, and its points go into a balance.
+- 3,000 points buy an extra flight, up to 5 a day.
+- Unopened chests add up, and ending a flight early keeps what was collected.
+- Everything stays on the player's device. The numbers are at the top of `tiktok/src/daily.js`.
+- The browser preview has a "next day" button for trying this without waiting. It isn't in the TikTok package.
+
 # Aerostart: TikTok version 3 (December 27, 2026)
 
 - The tutorial hand now appears only in the lesson and the first 15 seconds of the flight right after it.

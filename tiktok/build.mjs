@@ -57,7 +57,7 @@ const shared = [
   section('Update').join('\n'),
   omit(section('Flight school'), ['TUT_STEPS', 'tutForce', 'showTutStep', 'endTutorial', 'updateTutorial', 'drawFingerprint', 'drawHint', 'drawBoostHint', 'updateHud']),
   omit(section('Drawing'), ['HUD_FADE', 'drawPhotoBadge']),
-  pick(section('Menus'), ['DAY', 'streakNow', 'rankFor', 'routeLevel']),
+  pick(section('Menus'), ['DAY', 'streakNow', 'rankFor', 'routeLevel']).replace('const DAY =', 'let DAY ='),   // src/daily.js moves it on at midnight
   pick(section('Flyover Log'), ['LOG_MAX', 'wallet', 'logFly']),
   section('Cars on the roads').join('\n'),
   section('Math questions').join('\n'),
@@ -73,6 +73,7 @@ const game = `// Built by tiktok/build.mjs. Do not edit: change index.html or ti
 ${src('platform.js')}
 const PX = ${JSON.stringify(Object.fromEntries(photos.map(p => [p, 'images/' + p])))};
 ${shared}
+${src('daily.js')}
 ${src('ui.js')}
 ${src('lesson.js')}
 ${src('main.js')}
