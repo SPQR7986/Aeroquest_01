@@ -1,3 +1,16 @@
+# Aerostart: TikTok version 3 (December 27, 2026)
+
+- The tutorial hand now appears only in the lesson and the first 15 seconds of the flight right after it.
+- Collision warnings on Levels 1 and 2 point to the safe side with a small green arrow instead of the hand.
+
+# Aerostart: TikTok version 2, new flying lesson (December 27, 2026)
+
+- The lesson now teaches one move at a time with big icons and a large green cartoon hand: swipe right, swipe left, double-tap to speed up, pull down to slow.
+- It flies over an empty map, so nothing can hit the player while learning, and the real flight starts fresh afterward.
+- A picture card then shows what to fly over and what to avoid.
+- During a flight, the same hand gives the steering hints, and shows the double tap once to new pilots who haven't boosted.
+- Everyone sees the new lesson once, including people who played version 1.
+
 # Aerostart: TikTok version, first playable flight (December 27, 2026)
 
 - New `tiktok/` folder with a native TikTok version: route menu, flight school, full flights on all 7 routes, pause and score screen.

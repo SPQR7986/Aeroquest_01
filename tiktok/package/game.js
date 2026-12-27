@@ -973,24 +973,10 @@ function updateDrones(dt, planeL) {
 }
 /* ---------------- Flight school + steering hints ---------------- */
 // A hint = a fingerprint on the plane for 0.75 s to draw the eye, then green fingertip swipes showing which way to drag.
-const TUT_STEPS = [
-  { text: 'Drag your finger <b>right</b> to turn right', dir: 1, ok: () => G.off > 40 },
-  { text: 'Now drag <b>left</b> to turn left', dir: -1, ok: () => G.off < -40 },
-  { text: 'Steer back onto the <b>dashed airway</b>. Staying on it earns points every second', dir: 0, ok: () => Math.abs(G.off) < 16 },
-  { text: TOUCH ? '<b>Double-tap</b> the plane to speed up' : '<b>Double-click</b> the plane to speed up', dir: 'boost', ok: () => G.boostUsed } ];
-let tutForce = false;
 function hint(dir, urgent = false) {
   if (!dir || G.crash) return;
   if (!urgent && G.hint && G.t - G.hint.t0 < 2.1) return;
   G.hint = { t0: G.t, dir }; G.lastHintT = G.t;
-}
-function updateTutorial() {
-  const T = G.tut; if (!T || T.done) return;
-  const st = TUT_STEPS[T.step];
-  if (st.ok()) { T.step++; sfx('pin'); G.hint = null; T.lastHint = G.t - 1.6;
-    if (T.step >= TUT_STEPS.length) endTutorial(false); else showTutStep(); return; }
-  const dir = st.dir || (G.off > 0 ? -1 : 1);
-  if ((!G.hint || G.hint.dir !== dir) && G.t - (T.lastHint ?? -9) > 2.2) { T.lastHint = G.t; hint(dir, true); }
 }
 function updateGuide(dt, planeL) {        // Level 1 only: point new pilots toward the next badges and back to the airway
   if (G.level !== 1 || (G.tut && !G.tut.done) || G.touchdown) return;
@@ -1003,56 +989,6 @@ function updateGuide(dt, planeL) {        // Level 1 only: point new pilots towa
     if (next && Math.abs(next.l - planeL) > 45) { next.o.guided = true; G.guides = (G.guides || 0) + 1; hint(Math.sign(next.l - planeL)); return; }
   }
   if (G.offT > 3) { G.offT = 0; hint(G.off > 0 ? -1 : 1); }
-}
-function drawFingerprint(x, y, a) {
-  ctx.save(); ctx.translate(x, y); ctx.globalAlpha = Math.max(0, Math.min(1, a));
-  const g = ctx.createRadialGradient(0, 0, 4, 0, 0, 32); g.addColorStop(0, 'rgba(34,197,94,.55)'); g.addColorStop(1, 'rgba(34,197,94,0)');
-  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, 32, 0, 7); ctx.fill();
-  ctx.lineCap = 'round'; ctx.strokeStyle = '#f0fdf4'; ctx.lineWidth = 1.8; ctx.shadowColor = '#16a34a'; ctx.shadowBlur = 5;
-  for (let i = 0; i < 6; i++) {                     // whorl ridges, open at the bottom like a fingertip print
-    const rx = 2.4 + i * 2.5, ry = 3.2 + i * 3.1, a0 = Math.PI * (.66 + i * .012), a1 = Math.PI * (2.34 - i * .012), br = Math.PI * (1.2 + (i % 3) * .3);
-    ctx.beginPath(); ctx.ellipse(0, 2, rx, ry, 0, a0, br - .14); ctx.stroke();
-    ctx.beginPath(); ctx.ellipse(0, 2, rx, ry, 0, br + .14, a1); ctx.stroke(); }
-  ctx.restore();
-}
-function drawHint() {
-  const h = G.hint; if (!h || G.state !== 'fly' || G.crash) return;
-  const k = G.t - h.t0; if (k > 2.1) { G.hint = null; return; }
-  const px = W / 2 + (corridorL(G.d) - G.camL) + G.off, py = PLANE_Y();
-  if (h.dir === 'boost') { drawBoostHint(px, py, k); return; }
-  if (k < .75) drawFingerprint(px, py, Math.min(1, k / .1) * (k > .6 ? (.75 - k) / .15 : 1) * (1 + Math.sin(k * 25) * .08));
-  if (k > .3) {
-    const room = h.dir > 0 ? W - px - 56 : px - 56, dist = Math.max(40, Math.min(96, room)), fy = py + 40;
-    const kk = ((k - .3) % .9) / .9, e = 1 - Math.pow(1 - kk, 2.2), fx = px + h.dir * dist * e;
-    ctx.save(); ctx.globalAlpha = kk < .12 ? kk / .12 : kk > .82 ? (1 - kk) / .18 : 1;
-    const g = ctx.createLinearGradient(px, fy, fx + .01, fy); g.addColorStop(0, 'rgba(34,197,94,0)'); g.addColorStop(1, 'rgba(34,197,94,.8)');
-    ctx.strokeStyle = g; ctx.lineWidth = 12; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(px, fy); ctx.lineTo(fx, fy); ctx.stroke();
-    for (let i = 0; i < 3; i++) { const cx = px + h.dir * (dist + 18 + i * 11);
-      ctx.strokeStyle = `rgba(34,197,94,${.35 + .65 * (Math.sin(G.t * 11 - i * 1.2) + 1) / 2})`; ctx.lineWidth = 3.4; ctx.lineJoin = 'round';
-      ctx.beginPath(); ctx.moveTo(cx - h.dir * 5, fy - 8); ctx.lineTo(cx + h.dir * 3, fy); ctx.lineTo(cx - h.dir * 5, fy + 8); ctx.stroke(); }
-    ctx.fillStyle = 'rgba(34,197,94,.6)'; ctx.strokeStyle = '#f0fdf4'; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.arc(fx, fy, 14, 0, 7); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = 'rgba(240,253,244,.95)'; ctx.beginPath(); ctx.arc(fx, fy, 5, 0, 7); ctx.fill();
-    ctx.restore();
-    label(h.dir > 0 ? 'Drag right ▶' : '◀ Drag left', px + h.dir * Math.min(52, dist * .55), fy + 30, 12, '#14532d', '800', 'rgba(220,252,231,.95)');
-  }
-}
-function drawBoostHint(px, py, k) {             // a green fingertip taps the plane twice, chevrons point ahead
-  if (k < .75) drawFingerprint(px, py, Math.min(1, k / .1) * (k > .6 ? (.75 - k) / .15 : 1) * (1 + Math.sin(k * 25) * .08));
-  if (k <= .3) return;
-  const kk = ((k - .3) % .9) / .9;
-  ctx.save(); ctx.globalAlpha = kk < .08 ? kk / .08 : kk > .88 ? (1 - kk) / .12 : 1;
-  for (const t0 of [.12, .42]) {                    // two quick taps per cycle, each leaves a ripple
-    if (kk > t0) { const a = kk - t0; ctx.strokeStyle = `rgba(34,197,94,${Math.max(0, .85 - a * 2)})`; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.arc(px, py + 4, 13 + a * 70, 0, 7); ctx.stroke(); }
-  }
-  const down = (kk > .1 && kk < .2) || (kk > .4 && kk < .5), lift = down ? 0 : 14;
-  ctx.fillStyle = 'rgba(34,197,94,.6)'; ctx.strokeStyle = '#f0fdf4'; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.arc(px, py + 4 - lift, down ? 12 : 14, 0, 7); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = 'rgba(240,253,244,.95)'; ctx.beginPath(); ctx.arc(px, py + 4 - lift, 4.5, 0, 7); ctx.fill();
-  ctx.lineWidth = 3.4; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-  for (let i = 0; i < 3; i++) { const cy = py - 50 - i * 11;
-    ctx.strokeStyle = `rgba(34,197,94,${.35 + .65 * (Math.sin(G.t * 11 - i * 1.2) + 1) / 2})`;
-    ctx.beginPath(); ctx.moveTo(px - 8, cy + 5); ctx.lineTo(px, cy - 3); ctx.lineTo(px + 8, cy + 5); ctx.stroke(); }
-  ctx.restore();
-  label(TOUCH ? 'Double-tap ⏩ Speed up' : 'Double-click ⏩ Speed up', px, py + 54, 12, '#14532d', '800', 'rgba(220,252,231,.95)');
 }
 function safeDir(a, planeL) {                 // which way to steer so this plane misses you by the most
   let best = 1, bestMiss = -1;
@@ -1572,13 +1508,12 @@ function toast(html, cls = 'info', ms = 1800) {   // the shared flight code writ
   while (TQ.queue.length > 3) { const i = TQ.queue.findIndex(q => q.cls === 'info'); TQ.queue.splice(i < 0 ? 0 : i, 1); }
 }
 function drawToast(dt) {
-  const inSchool = G.tut && !G.tut.done;
-  if (!TQ.cur && TQ.queue.length && (!inSchool || TQ.queue[0].cls === 'bad')) { TQ.cur = TQ.queue.shift(); TQ.cur.t = 0; }
+  if (!TQ.cur && TQ.queue.length) { TQ.cur = TQ.queue.shift(); TQ.cur.t = 0; }
   const c = TQ.cur; if (!c) return;
   c.t += dt; const life = TQ.queue.length ? Math.min(c.ms, 1.3) : c.ms;
   if (c.t > life + .2) { TQ.cur = null; return; }
   const w = Math.min(W - 24, 350), tx = c.img ? 58 : 14, a = wrapText(c.title, w - tx - 14, 14, '700'), b = c.sub ? wrapText(c.sub, w - tx - 14, 11.5) : [];
-  const h = Math.max(c.img ? 52 : 0, 18 + a.length * 18 + b.length * 15), x = (W - w) / 2, y = SAFE.top + HUD_H + (inSchool ? 104 : 10);
+  const h = Math.max(c.img ? 52 : 0, 18 + a.length * 18 + b.length * 15), x = (W - w) / 2, y = SAFE.top + HUD_H + 10;
   ctx.save(); ctx.globalAlpha = c.t > life ? 1 - (c.t - life) / .2 : Math.min(1, c.t / .12);
   box(x, y, w, h, 13, 'rgba(255,255,255,.96)', TONE[c.cls]);
   if (c.img) drawPhotoBadge(photo(c.img.src), x + 31, y + h / 2, 19, c.img.ring);
@@ -1602,27 +1537,9 @@ function drawHud() {
   ctx.save(); ctx.translate(bx + bw * p, by); ctx.rotate(Math.PI / 2); ctx.scale(.27, .27); ctx.fillStyle = '#fff'; heroPath(); ctx.fill(); ctx.restore();
   const s = 42, yy = SAFE.bottom - s - 12;
   button('pause', 12, yy, s, s, pause, () => { box(12, yy, s, s, 21, 'rgba(8,20,36,.75)'); ctx.fillStyle = '#fff'; ctx.fillRect(12 + 14, yy + 13, 5, 16); ctx.fillRect(12 + 23, yy + 13, 5, 16); });
-  if (G.t < 6 && !G.tut) ['Drag to steer · Drag down to slow', 'Double-tap the plane to boost'].forEach((l, i) => label(l, W / 2, SAFE.bottom - 84 + i * 17, 12, INK, '700', 'rgba(255,255,255,.9)'));
+  if (G.t < 6) drawControls(SAFE.bottom - 128);
 }
 function soundButton(x, y, w, h) { textButton('sound', muted ? 'Sound: off' : 'Sound: on', x, y, w, h, () => { muted = !muted; store.set('muted', muted); if (!muted) sfx('pin'); }); }
-
-/* ---- Flight school ---- */
-function showTutStep() { if (TUT_STEPS[G.tut.step].dir === 'boost') G.boostUsed = false; }
-function endTutorial(skipped) {
-  if (!G.tut || G.tut.done) return; G.tut.done = true; store.set('tutorialDone', 1); G.hint = null;
-  if (skipped) toast('Flight school skipped. Replay it any time from the menu', 'info', 2200);
-  else { toast('✅ You\'ve got it! Fly over badges, dodge storms and traffic, then land on the runway', 'good', 2800); sfx('good'); }
-  if (G.featToast) G.featToast();
-  track('tutorial_' + (skipped ? 'skipped' : 'done'));
-}
-function drawTutorial() {
-  const T = G.tut; if (!T || T.done) return;
-  const w = Math.min(W - 24, 350), x = (W - w) / 2, y = SAFE.top + HUD_H + 10, rows = wrapText(plain(TUT_STEPS[T.step].text), w - 28, 15, '700');
-  box(x, y, w, 86, 14, 'rgba(255,255,255,.96)', '#16a34a');
-  text(`FLIGHT SCHOOL · ${T.step + 1} / ${TUT_STEPS.length}`, x + 14, y + 17, 10.5, '#15803d', '800', 'left');
-  rows.slice(0, 3).forEach((l, i) => text(l, x + 14, y + 39 + i * 18, 15, INK, '700', 'left'));
-  button('skip', x + w - 70, y, 70, 34, () => endTutorial(true), () => text('Skip', x + w - 14, y + 17, 13, BLUE, '800', 'right'));
-}
 
 /* ---- Concert poster: the flight waits until it closes ---- */
 function openConcert(f, pts) { G.state = 'quiz'; drag = null; concert = { f, pts, t: 0 }; spTrack(f.key, 'popup'); }
@@ -1661,8 +1578,8 @@ function drawMenu() {
   text(`${r.from.code} → ${r.to.code}`, cx, y + 62, 34, INK, '900'); text(`${r.from.city} → ${r.to.city}`, cx, y + 94, 14, MUTED, '600', 'center', w - 100);
   arrow('prev', x + 28, y + 68, -1); arrow('next', x + w - 28, y + 68, 1);
   text(`Level ${routeLevel(r)}   ·   Best ${num(store.get('best_' + r.id, 0))}`, cx, y + 124, 14, INK, '700');
-  textButton('fly', 'Fly', x + 20, y + 146, w - 40, 56, startFlight, true);
-  textButton('school', 'How to fly', x + 20, y + 214, (w - 50) / 2, 44, () => { tutForce = true; startFlight(); });
+  textButton('fly', 'Fly', x + 20, y + 146, w - 40, 56, () => store.get('lessonSeen', 0) >= LESSON_VERSION ? startFlight() : startLesson(), true);
+  textButton('school', 'How to fly', x + 20, y + 214, (w - 50) / 2, 44, startLesson);
   soundButton(x + 30 + (w - 50) / 2, y + 214, (w - 50) / 2, 44);
   const st = streakNow(), n = store.get('flights', 0);
   text(n ? `${n} flight${n === 1 ? '' : 's'} flown${st ? ` · ${st}-day streak` : ''}` : 'Your first flight starts with a short lesson', cx, y + 286, 12.5, MUTED);
@@ -1676,11 +1593,9 @@ function startFlight() {
   const kinds = [...new Set(G.flyovers.map(f => f.key))]; G.featured = kinds[(store.get('flights', 0) + routeIdx) % kinds.length];   // one featured sponsor per flight
   const fs = G.flyovers.find(f => f.key === G.featured);
   engine(true); track('flight_start', { route: r.id, level: G.level });
-  if (tutForce || !store.get('tutorialDone', 0)) { G.tut = { step: 0, done: false, lastHint: G.t - 1.6 }; showTutStep(); }
-  tutForce = false;
   toast(`Cleared for takeoff · ${r.from.code} → ${r.to.code} · Level ${G.level}`, 'info', 1800);
   G.featToast = () => toast(`<img src="${fs.photo}" style="border-color:${fs.ring}">⭐ Featured sponsor: ${fs.name}<small>Double points on your first flyover (look for ×2)</small>`, 'good', 2400);
-  if (!G.tut) G.featToast();
+  G.featToast();
 }
 function pause() { if (screen !== 'fly' || G.state === 'done') return; screen = 'pause'; drag = null; G.brakeIn = 0; engine(false); }
 function resume() { screen = 'fly'; engine(true); }
@@ -1731,7 +1646,7 @@ const hit = (x, y) => buttons.find(b => inside(b, x, y));
 tt.onTouchStart(e => {
   for (const t of e.changedTouches || e.touches) {
     const b = hit(t.clientX, t.clientY); if (b) { pressed = b.name; continue; }
-    if (screen !== 'fly' || G.state !== 'fly') continue;
+    if ((screen !== 'fly' && screen !== 'lesson') || G.state !== 'fly') continue;
     checkDoubleTap(t);
     if (!drag) drag = { id: t.identifier, x: t.clientX, y: t.clientY, start: G.target };
   }
@@ -1760,17 +1675,156 @@ tt.onShow(() => { hidden = false; last = null; });
 /* ---- Loop ---- */
 function frame(now) {
   const dt = last === null ? 0 : Math.max(0, Math.min(.05, (now - last) / 1000)); last = now;
-  if (screen === 'fly' && G.state === 'fly') update(dt);
+  if ((screen === 'fly' || screen === 'lesson') && G.state === 'fly') update(dt);
   else if (screen === 'menu') { G.t += dt; G.d = (G.d + dt * 25) % 900; G.camL = corridorL(G.d); }   // gentle drift behind the menu
   buttons = [];
   render();
   if (screen === 'menu') drawMenu();
   else if (screen === 'end') drawEnd();
-  else { drawHud(); drawTutorial(); drawToast(screen === 'fly' ? dt : 0);
+  else if (screen === 'lesson') drawLesson(dt);
+  else if (screen === 'ready') drawReady();
+  else { drawHud(); drawToast(screen === 'fly' ? dt : 0);
     if (screen === 'pause') { buttons = []; drawPause(); } else if (concert) { buttons = []; drawConcert(dt); } }
   music(!hidden && screen === 'fly' && G.state === 'fly' && !G.crash);
   requestAnimationFrame(frame);
 }
+/* ---------------- Flying lesson: one move at a time, shown by a big cartoon hand and tried by the player ----------------
+   The lesson flies over an empty map, so nothing can go wrong while learning. The real flight starts fresh after it. */
+const LESSON_VERSION = 2;                         // raise this to show the lesson once more to players who saw an older one
+const GREEN = '#22c55e', GREEN_DARK = '#14532d';
+const LESSON = [
+  { move: 'right', title: 'Swipe right', sub: 'The plane follows your finger', ok: () => G.off > 40 },
+  { move: 'left', title: 'Swipe left', sub: 'Now go the other way', ok: () => G.off < -40 },
+  { move: 'boost', title: 'Double-tap the plane', sub: 'Tap it twice, fast, to speed up', ok: () => G.boostUsed, cheer: '3× speed!', hold: 2 },
+  { move: 'slow', title: 'Pull down', sub: 'Hold it there to slow the plane', ok: () => G.brake > .6, cheer: 'Nice and slow!' } ];
+
+/* ---- The hand: an original four-finger cartoon glove. (x, y) is the pointing fingertip. ---- */
+function drawHand(x, y, s, press = 0) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(-.3); ctx.scale(s * (1 - press * .1), s * (1 - press * .1));
+  ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.strokeStyle = GREEN_DARK; ctx.lineWidth = 4.5;
+  box(-1, 100, 52, 24, 11, '#fff'); ctx.stroke();                                           // cuff
+  ctx.fillStyle = GREEN; ctx.beginPath(); ctx.moveTo(-12, 12);                              // finger, palm and thumb in one outline
+  ctx.arc(0, 12, 12, Math.PI, 0); ctx.lineTo(12, 48); ctx.quadraticCurveTo(58, 42, 58, 68); ctx.quadraticCurveTo(58, 92, 46, 104);
+  ctx.lineTo(4, 104); ctx.quadraticCurveTo(-10, 92, -28, 72); ctx.quadraticCurveTo(-38, 58, -26, 54); ctx.quadraticCurveTo(-18, 52, -12, 62);
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+  for (const [fx, fy] of [[21, 54], [36, 55], [50, 60]]) { ctx.beginPath(); ctx.ellipse(fx, fy, 9.5, 13, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }   // curled fingers
+  ctx.lineWidth = 3; for (const lx of [14, 26, 38]) { ctx.beginPath(); ctx.moveTo(lx, 80); ctx.lineTo(lx + 1, 91); ctx.stroke(); }   // glove stitching
+  ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(-5, 13); ctx.lineTo(-5, 34); ctx.stroke();   // shine
+  ctx.restore();
+}
+function swipeTrail(x, y, dx, dy, w) {            // a fat arrow from (x, y), as long as the swipe so far
+  const len = Math.hypot(dx, dy); if (len < 6) return;
+  const head = w * 1.1;
+  ctx.save(); ctx.translate(x, y); ctx.rotate(Math.atan2(dy, dx)); ctx.lineJoin = 'round';
+  ctx.beginPath(); ctx.moveTo(0, -w * .28); ctx.lineTo(len, -w * .5); ctx.lineTo(len, -w); ctx.lineTo(len + head, 0); ctx.lineTo(len, w); ctx.lineTo(len, w * .5); ctx.lineTo(0, w * .28); ctx.closePath();
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = 5; ctx.stroke(); ctx.fillStyle = GREEN; ctx.fill(); ctx.restore();
+}
+function ripple(x, y, k, r) { if (k <= 0 || k >= 1) return; ctx.strokeStyle = `rgba(255,255,255,${1 - k})`; ctx.lineWidth = 7 * (1 - k) + 2; ctx.beginPath(); ctx.arc(x, y, 12 + r * k, 0, 7); ctx.stroke(); }
+const ease = k => 1 - Math.pow(1 - Math.max(0, Math.min(1, k)), 2.4);
+
+function showMove(move, px, py, t, s = 1) {       // one looping demonstration at the plane
+  const T = 1.7, k = (t % T) / T, fade = Math.min(1, k / .08, (1 - k) / .1);
+  ctx.save(); ctx.globalAlpha = Math.max(0, fade);
+  if (move === 'boost') {                         // two quick taps on the plane, a ring for each, then arrows shoot ahead
+    const tap = c => Math.max(0, 1 - Math.abs(k - c) / .07), lift = 1 - Math.max(tap(.2), tap(.4));
+    for (let i = 0; i < 3; i++) { const a = (k - .46 - i * .07) / .12; if (a <= 0) continue; const cy = py - 58 * s - i * 27 * s;
+      ctx.save(); ctx.globalAlpha *= Math.min(1, a); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      for (const [c, w] of [['#fff', 15], ['#f97316', 9]]) { ctx.strokeStyle = c; ctx.lineWidth = w * s; ctx.beginPath(); ctx.moveTo(px - 22 * s, cy + 11 * s); ctx.lineTo(px, cy - 9 * s); ctx.lineTo(px + 22 * s, cy + 11 * s); ctx.stroke(); }
+      ctx.restore(); }
+    ripple(px, py + 6, (k - .2) / .3, 62 * s); ripple(px, py + 6, (k - .4) / .3, 62 * s);
+    drawHand(px + lift * 9 * s, py + 6 + lift * 24 * s, s, 1 - lift);
+  } else {
+    const e = ease((k - .16) / .56), down = move === 'slow', dir = move === 'right' ? 1 : -1, y0 = py + (down ? 24 : 58) * s;
+    const reach = down ? Math.min(120 * s, SAFE.bottom - y0 - 96) : Math.max(56, Math.min(130 * s, dir > 0 ? W - px - 92 * s : px - 62));
+    const dx = down ? 0 : dir * reach * e, dy = down ? reach * e : 0;
+    swipeTrail(px, y0, dx, dy, 17 * s); drawHand(px + dx, y0 + dy, s, k < .12 ? 0 : 1);
+  }
+  ctx.restore();
+}
+const COACH_TIME = 15;                            // seconds the hand keeps helping in the flight right after the lesson; never later
+const coaching = () => G.coach && G.t < COACH_TIME;
+function drawHint() {                             // the shared flight code asks for hints all flight long; most are ignored here
+  const h = G.hint; if (!h || G.state !== 'fly' || G.crash || screen !== 'fly') return;
+  const k = G.t - h.t0; if (k > (h.dir === 'boost' ? 3.4 : 1.7)) { G.hint = null; return; }
+  const p = planeScreen();
+  if (G.traffic.some(a => a.tcas && a.state === 'live' && a.safe === h.dir)) {      // collision warning: a plain arrow to the safe side
+    ctx.save(); ctx.globalAlpha = .85 + .15 * Math.sin(k * 14); swipeTrail(p.x + h.dir * 46, p.y, h.dir * 34, 0, 15); ctx.restore();
+  } else if (coaching()) showMove(h.dir === 'boost' ? 'boost' : h.dir > 0 ? 'right' : 'left', p.x, p.y, k, .8);
+}
+function updateTutorial() {                       // called by the shared flight code on every step of a flight
+  if (screen === 'lesson') { if (G.d > 3600) G.d -= 3200; return; }   // the lesson never reaches the runway
+  if (!coaching() || G.boosts || G.boostTip || G.hint || G.t < 7 || G.t > COACH_TIME - 3.4) return;   // one reminder of the double tap, when the sky is clear
+  const clear = ![...G.traffic, ...G.drones].some(a => a.state === 'live') && !G.storms.some(s => s.d > G.d - 150 && s.d - G.d < 500);
+  if (clear) { G.boostTip = true; hint('boost', true); }
+}
+
+/* ---- The lesson ---- */
+function startLesson() {
+  toastClear(); concert = null; result = null; drag = null;
+  setupRoute(ROUTES[routeIdx]); newGame(1); G.state = 'fly'; screen = 'lesson';
+  for (const k of ['pins', 'storms', 'ices', 'tornados', 'drones', 'traffic', 'flyovers']) G[k] = [];
+  G.tut = { step: 0, t: 0, won: 0, done: false }; engine(true); track('lesson_start');
+}
+function endLesson(skipped) {
+  store.set('lessonSeen', LESSON_VERSION); track('tutorial_' + (skipped ? 'skipped' : 'done'));
+  if (skipped) startFlight(); else { screen = 'ready'; drag = null; engine(false); }
+}
+function drawLesson(dt) {
+  const T = G.tut, st = LESSON[T.step], p = planeScreen();
+  T.t += dt;
+  if (T.won) { T.won += dt; if (T.won > (st.hold || 1.1)) { T.step++; T.t = 0; T.won = 0; G.boostUsed = false; if (T.step >= LESSON.length) { T.step--; endLesson(false); return; } } }
+  else if (T.t > .5 && st.ok()) { T.won = .001; sfx('good'); }
+  if (!T.won && !(drag && st.move !== 'boost')) showMove(st.move, p.x, p.y, T.t);          // the hand steps aside while the player tries
+
+  const w = Math.min(W - 24, 380), x = (W - w) / 2, y = SAFE.top, h = 148;
+  box(x, y, w, h, 22, 'rgba(255,255,255,.97)', T.won ? GREEN : null);
+  LESSON.forEach((_, i) => { const done = i < T.step || (i === T.step && T.won); box(x + 20 + i * 34, y + 17, 28, 8, 4, done ? GREEN : i === T.step ? '#86efac' : '#e2e8f0'); });
+  button('skip', x + w - 84, y, 84, 44, () => endLesson(true), () => text('Skip', x + w - 20, y + 21, 16, MUTED, '800', 'right'));
+  if (T.won) { tick(x + 58, y + 88, 32 * Math.min(1, .6 + T.won * 2.5)); text(st.cheer || 'Great!', x + 108, y + 88, 30, '#15803d', '900', 'left', w - 126); }
+  else { moveIcon(st.move, x + 58, y + 88, 78); text(st.title, x + 108, y + 76, 26, INK, '900', 'left', w - 126); text(st.sub, x + 108, y + 106, 15, '#475569', '600', 'left', w - 126); }
+}
+function tick(x, y, r) {
+  ctx.fillStyle = GREEN; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = r * .24; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(x - r * .42, y + r * .04); ctx.lineTo(x - r * .1, y + r * .36); ctx.lineTo(x + r * .46, y - r * .32); ctx.stroke();
+}
+
+/* ---- Icons ---- */
+function moveIcon(move, x, y, s) {                // a move in a round badge: arrow or tap rings, plus the hand
+  const u = s / 78;
+  ctx.fillStyle = '#dcfce7'; ctx.beginPath(); ctx.arc(x, y, s / 2, 0, 7); ctx.fill();
+  if (move === 'boost') { ctx.strokeStyle = '#f97316'; ctx.lineWidth = 4 * u; for (const r of [10, 19]) { ctx.beginPath(); ctx.arc(x - 6 * u, y - 10 * u, r * u, 0, 7); ctx.stroke(); } drawHand(x - 6 * u, y - 10 * u, .4 * u); }
+  else if (move === 'slow') { swipeTrail(x - 19 * u, y - 22 * u, 0, 28 * u, 9 * u); drawHand(x + 1 * u, y - 17 * u, .36 * u); }
+  else if (move === 'steer') { swipeTrail(x, y - 17 * u, 18 * u, 0, 9 * u); swipeTrail(x, y - 17 * u, -18 * u, 0, 9 * u); drawHand(x - 2 * u, y - 8 * u, .36 * u); }
+  else { const d = move === 'right' ? 1 : -1; swipeTrail(x - d * 24 * u, y - 16 * u, d * 34 * u, 0, 10 * u); drawHand(x - 4 * u, y - 6 * u, .36 * u); }
+}
+function drawControls(y) {                        // reminder at the start of a flight
+  const w = Math.min(W - 124, 270), x = (W - w) / 2;
+  ctx.save(); ctx.globalAlpha = Math.min(1, (6 - G.t) / .4);
+  box(x, y, w, 100, 20, 'rgba(255,255,255,.94)');
+  [['steer', 'Steer'], ['boost', 'Boost'], ['slow', 'Slow']].forEach(([m, s], i) => { const cx = x + w * (i * 2 + 1) / 6; moveIcon(m, cx, y + 40, 60); text(s, cx, y + 84, 14, INK, '800'); });
+  ctx.restore();
+}
+const THINGS = {
+  pin(x, y) { ctx.fillStyle = '#ff4d6d'; ctx.beginPath(); ctx.arc(x, y - 6, 24, Math.PI * .85, Math.PI * .15); ctx.lineTo(x, y + 27); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x, y - 6, 15, 0, 7); ctx.fill(); ctx.font = `20px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('🍕', x, y - 5); ctx.textBaseline = 'alphabetic'; },
+  sponsor(x, y) { drawPhotoBadge(photo(BURGER.photo), x, y, 26, BURGER.ring); },
+  airway(x, y) { ctx.lineCap = 'butt'; ctx.setLineDash([11, 8]); ctx.strokeStyle = BLUE; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(x - 8, y + 27); ctx.quadraticCurveTo(x + 16, y, x - 2, y - 27); ctx.stroke(); ctx.setLineDash([]); },
+  storm(x, y) { ctx.fillStyle = '#4b4b66'; for (const [a, b, r] of [[-15, 0, 14], [0, -9, 18], [16, 0, 14], [0, 4, 15]]) { ctx.beginPath(); ctx.arc(x + a, y + b, r, 0, 7); ctx.fill(); }
+    ctx.fillStyle = '#ffe066'; ctx.beginPath(); ctx.moveTo(x + 5, y - 10); ctx.lineTo(x - 9, y + 10); ctx.lineTo(x - 1, y + 10); ctx.lineTo(x - 5, y + 28); ctx.lineTo(x + 11, y + 4); ctx.lineTo(x + 2, y + 4); ctx.closePath(); ctx.fill(); },
+  drone(x, y) { ctx.strokeStyle = '#1f2937'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(x - 17, y - 17); ctx.lineTo(x + 17, y + 17); ctx.moveTo(x + 17, y - 17); ctx.lineTo(x - 17, y + 17); ctx.stroke();
+    ctx.fillStyle = '#94a3b8'; for (const a of [-17, 17]) for (const b of [-17, 17]) { ctx.beginPath(); ctx.arc(x + a, y + b, 10, 0, 7); ctx.fill(); } ctx.fillStyle = '#374151'; ctx.fillRect(x - 9, y - 8, 18, 16); ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(x, y, 4, 0, 7); ctx.fill(); },
+  plane(x, y) { ctx.save(); ctx.translate(x, y); ctx.rotate(1.2); ctx.scale(.85, .85); ctx.fillStyle = '#cbd5e1'; ctx.strokeStyle = '#334155'; ctx.lineWidth = 2; planePath(); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#f97316'; ctx.fillRect(-2.4, -20, 4.8, 34); ctx.restore(); }
+};
+function drawReady() {                            // after the lesson: what to fly over and what to avoid, in pictures
+  shade(.5);
+  const w = Math.min(W - 32, 360), x = (W - w) / 2, h = 398, y = Math.max(SAFE.top, (SAFE.top + SAFE.bottom - h) / 2), cx = W / 2;
+  box(x, y, w, h, 24, '#fff'); text("You're ready!", cx, y + 34, 27, INK, '900');
+  const row = (ry, title, color, bg, items) => { box(x + 14, ry, w - 28, 122, 18, bg); text(title, cx, ry + 19, 16, color, '900');
+    items.forEach(([k, s], i) => { const ix = x + 14 + (w - 28) * (i * 2 + 1) / 6; THINGS[k](ix, ry + 63); text(s, ix, ry + 107, 13, INK, '700'); }); };
+  row(y + 60, 'Fly over these', '#15803d', '#dcfce7', [['pin', 'Pins'], ['sponsor', 'Sponsors'], ['airway', 'Blue line']]);
+  row(y + 192, 'Steer around these', '#b91c1c', '#fee2e2', [['storm', 'Storms'], ['drone', 'Drones'], ['plane', 'Planes']]);
+  textButton('start', 'Start flying', x + 20, y + h - 70, w - 40, 56, () => { startFlight(); G.coach = true; }, true);
+}
+/* ---------------- Start ---------------- */
 showMenu();
 requestAnimationFrame(now => { frame(now); try { tt.reportScene({ sceneId: 9999 }); } catch (e) {} });   // tells TikTok the game is ready to play
 })();

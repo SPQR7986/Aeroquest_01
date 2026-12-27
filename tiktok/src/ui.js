@@ -44,13 +44,12 @@ function toast(html, cls = 'info', ms = 1800) {   // the shared flight code writ
   while (TQ.queue.length > 3) { const i = TQ.queue.findIndex(q => q.cls === 'info'); TQ.queue.splice(i < 0 ? 0 : i, 1); }
 }
 function drawToast(dt) {
-  const inSchool = G.tut && !G.tut.done;
-  if (!TQ.cur && TQ.queue.length && (!inSchool || TQ.queue[0].cls === 'bad')) { TQ.cur = TQ.queue.shift(); TQ.cur.t = 0; }
+  if (!TQ.cur && TQ.queue.length) { TQ.cur = TQ.queue.shift(); TQ.cur.t = 0; }
   const c = TQ.cur; if (!c) return;
   c.t += dt; const life = TQ.queue.length ? Math.min(c.ms, 1.3) : c.ms;
   if (c.t > life + .2) { TQ.cur = null; return; }
   const w = Math.min(W - 24, 350), tx = c.img ? 58 : 14, a = wrapText(c.title, w - tx - 14, 14, '700'), b = c.sub ? wrapText(c.sub, w - tx - 14, 11.5) : [];
-  const h = Math.max(c.img ? 52 : 0, 18 + a.length * 18 + b.length * 15), x = (W - w) / 2, y = SAFE.top + HUD_H + (inSchool ? 104 : 10);
+  const h = Math.max(c.img ? 52 : 0, 18 + a.length * 18 + b.length * 15), x = (W - w) / 2, y = SAFE.top + HUD_H + 10;
   ctx.save(); ctx.globalAlpha = c.t > life ? 1 - (c.t - life) / .2 : Math.min(1, c.t / .12);
   box(x, y, w, h, 13, 'rgba(255,255,255,.96)', TONE[c.cls]);
   if (c.img) drawPhotoBadge(photo(c.img.src), x + 31, y + h / 2, 19, c.img.ring);
@@ -74,27 +73,9 @@ function drawHud() {
   ctx.save(); ctx.translate(bx + bw * p, by); ctx.rotate(Math.PI / 2); ctx.scale(.27, .27); ctx.fillStyle = '#fff'; heroPath(); ctx.fill(); ctx.restore();
   const s = 42, yy = SAFE.bottom - s - 12;
   button('pause', 12, yy, s, s, pause, () => { box(12, yy, s, s, 21, 'rgba(8,20,36,.75)'); ctx.fillStyle = '#fff'; ctx.fillRect(12 + 14, yy + 13, 5, 16); ctx.fillRect(12 + 23, yy + 13, 5, 16); });
-  if (G.t < 6 && !G.tut) ['Drag to steer · Drag down to slow', 'Double-tap the plane to boost'].forEach((l, i) => label(l, W / 2, SAFE.bottom - 84 + i * 17, 12, INK, '700', 'rgba(255,255,255,.9)'));
+  if (G.t < 6) drawControls(SAFE.bottom - 128);
 }
 function soundButton(x, y, w, h) { textButton('sound', muted ? 'Sound: off' : 'Sound: on', x, y, w, h, () => { muted = !muted; store.set('muted', muted); if (!muted) sfx('pin'); }); }
-
-/* ---- Flight school ---- */
-function showTutStep() { if (TUT_STEPS[G.tut.step].dir === 'boost') G.boostUsed = false; }
-function endTutorial(skipped) {
-  if (!G.tut || G.tut.done) return; G.tut.done = true; store.set('tutorialDone', 1); G.hint = null;
-  if (skipped) toast('Flight school skipped. Replay it any time from the menu', 'info', 2200);
-  else { toast('✅ You\'ve got it! Fly over badges, dodge storms and traffic, then land on the runway', 'good', 2800); sfx('good'); }
-  if (G.featToast) G.featToast();
-  track('tutorial_' + (skipped ? 'skipped' : 'done'));
-}
-function drawTutorial() {
-  const T = G.tut; if (!T || T.done) return;
-  const w = Math.min(W - 24, 350), x = (W - w) / 2, y = SAFE.top + HUD_H + 10, rows = wrapText(plain(TUT_STEPS[T.step].text), w - 28, 15, '700');
-  box(x, y, w, 86, 14, 'rgba(255,255,255,.96)', '#16a34a');
-  text(`FLIGHT SCHOOL · ${T.step + 1} / ${TUT_STEPS.length}`, x + 14, y + 17, 10.5, '#15803d', '800', 'left');
-  rows.slice(0, 3).forEach((l, i) => text(l, x + 14, y + 39 + i * 18, 15, INK, '700', 'left'));
-  button('skip', x + w - 70, y, 70, 34, () => endTutorial(true), () => text('Skip', x + w - 14, y + 17, 13, BLUE, '800', 'right'));
-}
 
 /* ---- Concert poster: the flight waits until it closes ---- */
 function openConcert(f, pts) { G.state = 'quiz'; drag = null; concert = { f, pts, t: 0 }; spTrack(f.key, 'popup'); }
@@ -133,8 +114,8 @@ function drawMenu() {
   text(`${r.from.code} → ${r.to.code}`, cx, y + 62, 34, INK, '900'); text(`${r.from.city} → ${r.to.city}`, cx, y + 94, 14, MUTED, '600', 'center', w - 100);
   arrow('prev', x + 28, y + 68, -1); arrow('next', x + w - 28, y + 68, 1);
   text(`Level ${routeLevel(r)}   ·   Best ${num(store.get('best_' + r.id, 0))}`, cx, y + 124, 14, INK, '700');
-  textButton('fly', 'Fly', x + 20, y + 146, w - 40, 56, startFlight, true);
-  textButton('school', 'How to fly', x + 20, y + 214, (w - 50) / 2, 44, () => { tutForce = true; startFlight(); });
+  textButton('fly', 'Fly', x + 20, y + 146, w - 40, 56, () => store.get('lessonSeen', 0) >= LESSON_VERSION ? startFlight() : startLesson(), true);
+  textButton('school', 'How to fly', x + 20, y + 214, (w - 50) / 2, 44, startLesson);
   soundButton(x + 30 + (w - 50) / 2, y + 214, (w - 50) / 2, 44);
   const st = streakNow(), n = store.get('flights', 0);
   text(n ? `${n} flight${n === 1 ? '' : 's'} flown${st ? ` · ${st}-day streak` : ''}` : 'Your first flight starts with a short lesson', cx, y + 286, 12.5, MUTED);
@@ -148,11 +129,9 @@ function startFlight() {
   const kinds = [...new Set(G.flyovers.map(f => f.key))]; G.featured = kinds[(store.get('flights', 0) + routeIdx) % kinds.length];   // one featured sponsor per flight
   const fs = G.flyovers.find(f => f.key === G.featured);
   engine(true); track('flight_start', { route: r.id, level: G.level });
-  if (tutForce || !store.get('tutorialDone', 0)) { G.tut = { step: 0, done: false, lastHint: G.t - 1.6 }; showTutStep(); }
-  tutForce = false;
   toast(`Cleared for takeoff · ${r.from.code} → ${r.to.code} · Level ${G.level}`, 'info', 1800);
   G.featToast = () => toast(`<img src="${fs.photo}" style="border-color:${fs.ring}">⭐ Featured sponsor: ${fs.name}<small>Double points on your first flyover (look for ×2)</small>`, 'good', 2400);
-  if (!G.tut) G.featToast();
+  G.featToast();
 }
 function pause() { if (screen !== 'fly' || G.state === 'done') return; screen = 'pause'; drag = null; G.brakeIn = 0; engine(false); }
 function resume() { screen = 'fly'; engine(true); }
@@ -203,7 +182,7 @@ const hit = (x, y) => buttons.find(b => inside(b, x, y));
 tt.onTouchStart(e => {
   for (const t of e.changedTouches || e.touches) {
     const b = hit(t.clientX, t.clientY); if (b) { pressed = b.name; continue; }
-    if (screen !== 'fly' || G.state !== 'fly') continue;
+    if ((screen !== 'fly' && screen !== 'lesson') || G.state !== 'fly') continue;
     checkDoubleTap(t);
     if (!drag) drag = { id: t.identifier, x: t.clientX, y: t.clientY, start: G.target };
   }
@@ -232,16 +211,16 @@ tt.onShow(() => { hidden = false; last = null; });
 /* ---- Loop ---- */
 function frame(now) {
   const dt = last === null ? 0 : Math.max(0, Math.min(.05, (now - last) / 1000)); last = now;
-  if (screen === 'fly' && G.state === 'fly') update(dt);
+  if ((screen === 'fly' || screen === 'lesson') && G.state === 'fly') update(dt);
   else if (screen === 'menu') { G.t += dt; G.d = (G.d + dt * 25) % 900; G.camL = corridorL(G.d); }   // gentle drift behind the menu
   buttons = [];
   render();
   if (screen === 'menu') drawMenu();
   else if (screen === 'end') drawEnd();
-  else { drawHud(); drawTutorial(); drawToast(screen === 'fly' ? dt : 0);
+  else if (screen === 'lesson') drawLesson(dt);
+  else if (screen === 'ready') drawReady();
+  else { drawHud(); drawToast(screen === 'fly' ? dt : 0);
     if (screen === 'pause') { buttons = []; drawPause(); } else if (concert) { buttons = []; drawConcert(dt); } }
   music(!hidden && screen === 'fly' && G.state === 'fly' && !G.crash);
   requestAnimationFrame(frame);
 }
-showMenu();
-requestAnimationFrame(now => { frame(now); try { tt.reportScene({ sceneId: 9999 }); } catch (e) {} });   // tells TikTok the game is ready to play

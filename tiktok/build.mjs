@@ -55,7 +55,7 @@ const shared = [
   music.join('\n'),
   omit(section('Analytics'), ['ANALYTICS_URL', 'send']),
   section('Update').join('\n'),
-  omit(section('Flight school'), ['showTutStep', 'endTutorial', 'updateHud']),
+  omit(section('Flight school'), ['TUT_STEPS', 'tutForce', 'showTutStep', 'endTutorial', 'updateTutorial', 'drawFingerprint', 'drawHint', 'drawBoostHint', 'updateHud']),
   omit(section('Drawing'), ['HUD_FADE', 'drawPhotoBadge']),
   pick(section('Menus'), ['DAY', 'streakNow', 'rankFor', 'routeLevel']),
   pick(section('Flyover Log'), ['LOG_MAX', 'wallet', 'logFly']),
@@ -74,6 +74,8 @@ ${src('platform.js')}
 const PX = ${JSON.stringify(Object.fromEntries(photos.map(p => [p, 'images/' + p])))};
 ${shared}
 ${src('ui.js')}
+${src('lesson.js')}
+${src('main.js')}
 })();
 `;
 // TikTok's runtime is not a browser: stop here if anything browser-only slipped in from index.html.
