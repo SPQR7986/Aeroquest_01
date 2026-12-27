@@ -1,3 +1,10 @@
+# Aerostart: update 9 (December 27, 2026)
+
+## What changed since update 8
+1. **New name.** The game is now called Aerostart everywhere players see it. Saved scores and accounts carry over (the storage prefix is still `aqns_`).
+2. **Legal pages.** `terms_01.html` and `privacy_01.html` link to each other and back to the game, and their text matches what the game does today. The start page, route menu, sign-up pages and disclaimer link to them.
+3. **Cache refresh.** The offline cache is now `aerostart-v7` and includes both legal pages.
+
 # AeroQuest Non-Stop: update 8 (December 18, 2026)
 
 ## What changed since update 3 (double-tap boost)

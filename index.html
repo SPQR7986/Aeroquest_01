@@ -6,11 +6,11 @@
 <meta name="theme-color" content="#0b1726">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="AeroQuest NS">
+<meta name="apple-mobile-web-app-title" content="Aerostart">
 <meta name="description" content="Fly a 60-second route across the USA. Collect pins, dodge storms, nail the landing.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>AeroQuest Non-Stop</title>
+<title>Aerostart</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; height: 100%; background: #0b1726; overflow: hidden;
@@ -250,6 +250,7 @@
   .legal p { margin: 0; font-size: 13px; line-height: 1.5; color: #cfe0f1; }
   .legal .sub { margin-bottom: 4px; }
   .legallink { background: none; border: 0; color: #7f9bb8; font-size: 12px; text-decoration: underline; cursor: pointer; padding: 4px; }
+  .legalrow { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 10px; margin-top: 6px; } a.legallink { display: inline-block; }
   .vidwrap { position: relative; border-radius: 18px; overflow: hidden; background: #000; box-shadow: 0 12px 30px rgba(0,0,0,.4); }
   .vidwrap video { display: block; width: 100%; max-height: 560px; object-fit: contain; background: #000; }
   #hudBL { position: absolute; left: 12px; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); display: flex; gap: 8px; z-index: 7; }
@@ -374,15 +375,15 @@
           <circle class="strobe" cx="0" cy="25.5" r="2.4" fill="#fff"/>
         </svg></div>
       </div>
-      <h1 class="stitle">AeroQuest</h1>
+      <h1 class="stitle">Aerostart</h1>
       <div class="stag"><b>Non-Stop edition:</b> 60-second flights over real cities with no questions. Collect rewards, dodge traffic, land it smooth.</div>
       <div class="feats"><div><span>✈️</span><b>Steer</b><small>Drag left &amp; right</small></div><button type="button" class="featbtn" id="ptsBtn"><span>🎁</span><b>My points</b><small>Tap to see your flyover points</small></button><div><span>🛬</span><b>Land</b><small>On the centerline</small></div></div>
       <button class="startbig" id="splashStart" type="button">▶ Start</button>
       <button class="startlog" id="logBtn0" type="button">🗂️ FLYOVER LOG</button>
       <div class="sbest" id="splashBest"></div>
       <div class="ticker" aria-label="Routes"><div class="tickTrack" id="tickTrack"></div></div>
-      <div class="ssmall">Free · plays in your browser · USA &amp; Europe routes</div>
-      <button class="legallink" data-legal type="button">Disclaimer &amp; terms</button>
+      <div class="ssmall">Free · nothing to install · USA &amp; Europe routes</div>
+      <div class="legalrow"><button class="legallink" data-legal type="button">Disclaimer</button><a class="legallink" href="terms_01.html">Terms of Service</a><a class="legallink" href="privacy_01.html">Privacy Policy</a></div>
     </div>
   </div>
   <div class="overlay splash" id="pilotOv">
@@ -403,7 +404,7 @@
         <button class="startbig" type="submit">Save &amp; fly ✈️</button>
       </form>
       <button class="linkbtn" id="pSkip" type="button">Not now, fly as a guest</button>
-      <div class="ssmall">We only use your email for AeroQuest. No spam, and you can unsubscribe any time. <button class="legallink" data-legal type="button">Disclaimer &amp; privacy</button></div>
+      <div class="ssmall">We only use your email for Aerostart. No spam, and you can unsubscribe any time. <button class="legallink" data-legal type="button">Disclaimer</button> <a class="legallink" href="privacy_01.html">Privacy Policy</a></div>
     </div>
   </div>
   <div class="overlay" id="acctOv">
@@ -430,7 +431,7 @@
           <div class="sub" id="meStats"></div>
           <button class="btn alt" id="aOut" type="button">Log out</button>
         </div>
-        <div class="ssmall">We only use your email for AeroQuest. <button class="legallink" data-legal type="button">Disclaimer &amp; privacy</button></div>
+        <div class="ssmall">We only use your email for Aerostart. <button class="legallink" data-legal type="button">Disclaimer</button> <a class="legallink" href="privacy_01.html">Privacy Policy</a></div>
       </div>
     </div>
   </div>
@@ -438,12 +439,13 @@
     <div class="quizwrap">
       <button class="qclose" data-close="legalOv" type="button" aria-label="Close">✕</button>
       <div class="card sbcard legal">
-        <h2>Disclaimer &amp; terms</h2>
-        <div class="sub">AeroQuest demo · effective November 28, 2026</div>
+        <h2>Disclaimer</h2>
+        <div class="sub">Aerostart demo · effective December 27, 2026</div>
+        <p>This is a short summary. The full <a class="legallink" href="terms_01.html">Terms of Service</a> and <a class="legallink" href="privacy_01.html">Privacy Policy</a> apply when you play.</p>
         <h4>1. A game demo</h4>
-        <p>AeroQuest is an early demo made for entertainment. Features, scores and rewards can change or be reset at any time.</p>
+        <p>Aerostart is an early demo made for entertainment. Features, scores and rewards can change or be reset at any time.</p>
         <h4>2. Not for real flying</h4>
-        <p>Maps, routes, distances, airways, weather, flight numbers and crossing traffic are simplified or made up for the game. Nothing here is real-time or accurate enough for navigation, flight planning or pilot training. Airport and city names are used only to show where a route goes; AeroQuest is not connected to any airport, airline or aviation authority.</p>
+        <p>Maps, routes, distances, airways, weather, flight numbers and crossing traffic are simplified or made up for the game. Nothing here is real-time or accurate enough for navigation, flight planning or pilot training. Airport and city names are used only to show where a route goes; Aerostart is not connected to any airport, airline or aviation authority.</p>
         <h4>3. Fictional brands</h4>
         <p>Skyline Suites, Mesa Fuel, Birdie Bay Golf, Lumen Ridge Medical Center, Azure Wake Cruises, Tidepool Lobster House, Orbit Grill Burgers, Mileway Car Rental and Altitude Lounge by JetCard are made-up demo names. So are the concert acts Nova Rae and Rio Blaze and their venues: they are fictional performers, not real people, and no real artist is appearing, performing or endorsing anything. They are not affiliated with, endorsed by or sponsored by any real company, including any business with a similar name.</p>
         <h4>4. Rewards have no value</h4>
@@ -453,7 +455,7 @@
         <h4>6. Play safely</h4>
         <p>The game has flashing lights, a blinking strobe and fast motion. If you have photosensitive epilepsy or have had seizures, talk to a doctor before playing, and stop if you feel dizzy or unwell. Take breaks. Never play while driving or walking in traffic. If you play while traveling, put the phone away whenever the crew gives instructions.</p>
         <h4>7. Your data</h4>
-        <p>Scores, streaks and settings are saved only on your device (browser storage). If you choose to add an email and callsign, they are used only for AeroQuest (saving your profile, and the daily-flight and deals emails only if you tick that box). If you create a pilot account, your password is never stored as plain text: in this demo the account is kept on your device only, protected by a one-way scrambled (hashed) copy of the password. We don't sell personal data. If anonymous play statistics are turned on, they record game events, not who you are. Children under 13 should not enter an email address. To have your email removed, use the contact below.</p>
+        <p>Scores, streaks and settings are saved only on your device (browser storage). If you choose to add an email and callsign, they are used only for Aerostart (saving your profile, and the daily-flight and deals emails only if you tick that box). If you create a pilot account, your password is never stored as plain text: in this demo the account is kept on your device only, protected by a one-way scrambled (hashed) copy of the password. We don't sell personal data. If anonymous play statistics are turned on, they record game events, not who you are. Children under 13 should not enter an email address. To have your email removed, use the contact below.</p>
         <h4>8. Photos</h4>
         <p>Photos come from Wikimedia Commons under CC0 or public-domain terms. The background music is generated by the game's own code; no recorded music is used. Credits are listed in the project's README.</p>
         <h4>9. No warranty</h4>
@@ -470,7 +472,7 @@
   </nav>
   <div class="overlay" id="startOv" style="display:flex">
     <div class="card">
-      <h1 class="mtitle"><span class="mword">AeroQuest</span><span class="mplane" id="menuPlane"><i class="mtrail"></i><svg viewBox="-46 -44 92 88" aria-hidden="true"><defs><linearGradient id="mpBody" x1="0" x2="1"><stop offset="0" stop-color="#c3cfdc"/><stop offset=".3" stop-color="#f3f7fc"/><stop offset=".5" stop-color="#fff"/><stop offset=".7" stop-color="#f3f7fc"/><stop offset="1" stop-color="#c3cfdc"/></linearGradient><linearGradient id="mpEdge" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#6366f1"/></linearGradient><linearGradient id="mpVisor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f172a"/><stop offset=".55" stop-color="#1e3a8a"/><stop offset="1" stop-color="#38bdf8"/></linearGradient></defs><g transform="rotate(90)"><path d="M0-33C6-32 9-24 10.5-14L35 6Q38.5 8.5 36.5 11.5L14 11.5Q12.5 22 7 27.5L0 25-7 27.5Q-12.5 22-14 11.5L-36.5 11.5Q-38.5 8.5-35 6L-10.5-14C-9-24-6-32 0-33Z" fill="url(#mpBody)" stroke="rgba(30,41,59,.55)" stroke-width="1"/><path d="M11.5-11.5L33.5 7M-11.5-11.5L-33.5 7" stroke="url(#mpEdge)" stroke-width="2.6" stroke-linecap="round"/><path d="M0-30C4.5-29 6-24 6-20Q0-17.5-6-20C-6-24-4.5-29 0-30Z" fill="url(#mpVisor)"/><ellipse cx="4.6" cy="15.5" rx="2.5" ry="7" fill="#94a3b8"/><ellipse cx="-4.6" cy="15.5" rx="2.5" ry="7" fill="#94a3b8"/><circle cx="-36.6" cy="9.6" r="1.7" fill="#ef4444"/><circle cx="36.6" cy="9.6" r="1.7" fill="#22c55e"/></g></svg></span></h1>
+      <h1 class="mtitle"><span class="mword">Aerostart</span><span class="mplane" id="menuPlane"><i class="mtrail"></i><svg viewBox="-46 -44 92 88" aria-hidden="true"><defs><linearGradient id="mpBody" x1="0" x2="1"><stop offset="0" stop-color="#c3cfdc"/><stop offset=".3" stop-color="#f3f7fc"/><stop offset=".5" stop-color="#fff"/><stop offset=".7" stop-color="#f3f7fc"/><stop offset="1" stop-color="#c3cfdc"/></linearGradient><linearGradient id="mpEdge" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#6366f1"/></linearGradient><linearGradient id="mpVisor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f172a"/><stop offset=".55" stop-color="#1e3a8a"/><stop offset="1" stop-color="#38bdf8"/></linearGradient></defs><g transform="rotate(90)"><path d="M0-33C6-32 9-24 10.5-14L35 6Q38.5 8.5 36.5 11.5L14 11.5Q12.5 22 7 27.5L0 25-7 27.5Q-12.5 22-14 11.5L-36.5 11.5Q-38.5 8.5-35 6L-10.5-14C-9-24-6-32 0-33Z" fill="url(#mpBody)" stroke="rgba(30,41,59,.55)" stroke-width="1"/><path d="M11.5-11.5L33.5 7M-11.5-11.5L-33.5 7" stroke="url(#mpEdge)" stroke-width="2.6" stroke-linecap="round"/><path d="M0-30C4.5-29 6-24 6-20Q0-17.5-6-20C-6-24-4.5-29 0-30Z" fill="url(#mpVisor)"/><ellipse cx="4.6" cy="15.5" rx="2.5" ry="7" fill="#94a3b8"/><ellipse cx="-4.6" cy="15.5" rx="2.5" ry="7" fill="#94a3b8"/><circle cx="-36.6" cy="9.6" r="1.7" fill="#ef4444"/><circle cx="36.6" cy="9.6" r="1.7" fill="#22c55e"/></g></svg></span></h1>
       <div class="sub"><b style="color:#38bdf8">USA &amp; Europe</b> · non-stop edition · no questions, just flying</div>
       <div class="chal" id="chalBanner"></div>
       <div class="routes" id="routeList"></div>
@@ -491,7 +493,7 @@
         <button class="btn alt" id="tutBtn" type="button">🎓 Flight school</button>
         <button class="btn alt" id="spBtn" type="button">📊 Sponsor view</button>
       </div>
-      <div class="center"><button class="legallink" data-legal type="button">Disclaimer &amp; terms</button></div>
+      <div class="legalrow"><button class="legallink" data-legal type="button">Disclaimer</button><a class="legallink" href="terms_01.html">Terms of Service</a><a class="legallink" href="privacy_01.html">Privacy Policy</a></div>
     </div>
   </div>
 
@@ -616,7 +618,7 @@
       <button class="qclose" data-close="tripOv" type="button" aria-label="Close">✕</button>
       <div class="card sbcard">
         <h2>✈️ Flying today?</h2>
-        <div class="sub">Pick your trip and fly it before you board. In the full Aerostart app this reads your real flight number.</div>
+        <div class="sub">Pick your trip and fly it before you board. In the full version this reads your real flight number.</div>
         <label class="tsel">From <select id="tripFrom"></select></label>
         <label class="tsel">To <select id="tripTo"></select></label>
         <button class="btn" id="tripGo" type="button">Find my flight</button>
@@ -1511,6 +1513,7 @@ function music(on) {
 }
 setInterval(() => music(!!G && G.state === 'fly' && !G.crash && !document.hidden), 200);
 /* ---------------- Analytics (counts on this device; add ANALYTICS_URL to collect from every player) ---------------- */
+// Setting this sends player data off the device: update privacy_01.html first.
 const ANALYTICS_URL = '';   // optional: an endpoint that accepts POSTed JSON events (PostHog, Plausible, a Supabase function...)
 const SID = Math.random().toString(36).slice(2, 10);
 const stats = () => { const s = store.get('stats', null) || {}; s.ev = s.ev || {}; s.sp = s.sp || {}; s.req = s.req || {}; return s; };
@@ -2273,7 +2276,7 @@ function buildMenu() {
   const flownRoutes = ROUTES.filter(r => store.get('best_' + r.id, 0) > 0).length;
   $('sbBtn').innerHTML = `🏆 Scoreboard<span>${flownRoutes} / ${ROUTES.length} routes flown</span>`; logLabels();
 }
-// Menu title: the plane flies in from the left along the "AeroQuest" line and stops beside it, each time the menu appears
+// Menu title: the plane flies in from the left along the "Aerostart" line and stops beside it, each time the menu appears
 function flyMenuPlane() { const pl = $('menuPlane'); if (!pl) return;
   pl.style.setProperty('--from', -(pl.offsetLeft + 60) + 'px'); pl.classList.remove('go'); void pl.offsetWidth; pl.classList.add('go'); }
 (() => { const ov = $('startOv'); let was = false;
@@ -2326,7 +2329,7 @@ function endGame() {
   track('flight_end', { route: RT.id, level: G.level, score: G.score, rank: rankFor(G.score) });
   const rank = rankFor(G.score), game = G, card = () => { if (G === game) $('cardImg').src = buildCard(rank, isBest && prevBest > 0); };
   card(); whenCityPhotos([RT.from.code, RT.to.code], card);       // a city photo still loading? redraw the card once it is in
-  shareText = `✈️ I scored ${G.score.toLocaleString('en-US')} flying ${RT.from.city} → ${RT.to.city} in AeroQuest. Rank: ${rank}. ` +
+  shareText = `✈️ I scored ${G.score.toLocaleString('en-US')} flying ${RT.from.city} → ${RT.to.city} in Aerostart. Rank: ${rank}. ` +
     `📍 ${G.pinsGot}/5 pins · 🛬 ${G.landing ? G.landing.label : '—'} landing. Can you beat it?`;
   $('shareNote').textContent = ''; $('endOv').style.display = 'flex';
   if (flights >= 3 && !pilot() && store.get('pilotSkips', 0) < 2)   // email page only after a few flights, so the first ones flow straight into "Fly again"
@@ -2352,8 +2355,8 @@ function rrect(x, X, Y, w, h, r) {           // rounded rectangle path (works on
 function buildCard(rank, newBest) {
   const CW = 1080, CH = 1920, c = document.createElement('canvas'); c.width = CW; c.height = CH; const x = c.getContext('2d');
   const g = x.createLinearGradient(0, 0, 0, CH); g.addColorStop(0, '#0d2a4a'); g.addColorStop(.55, '#0a1f37'); g.addColorStop(1, '#061322'); x.fillStyle = g; x.fillRect(0, 0, CW, CH);
-  x.fillStyle = '#fff'; x.font = '800 56px sans-serif'; x.textAlign = 'left'; x.fillText('AeroQuest', 70, 104);
-  x.fillStyle = '#38bdf8'; x.fillText(RT.region === 'eu' ? ' Europe' : ' USA', 70 + x.measureText('AeroQuest').width, 104);
+  x.fillStyle = '#fff'; x.font = '800 56px sans-serif'; x.textAlign = 'left'; x.fillText('Aerostart', 70, 104);
+  x.fillStyle = '#38bdf8'; x.fillText(RT.region === 'eu' ? ' Europe' : ' USA', 70 + x.measureText('Aerostart').width, 104);
   x.font = '500 30px sans-serif'; x.fillStyle = '#9fc3e6'; x.fillText(((pilot() || {}).callsign ? 'Pilot ' + pilot().callsign + '  ·  ' : 'Can you beat my flight?  ·  ') + 'Level ' + (G.level || 3), 70, 150);
   // the route: airport code, city name, then a photo of the city, for both ends
   x.strokeStyle = 'rgba(56,189,248,.55)'; x.lineWidth = 6; x.setLineDash([20, 16]); x.beginPath(); x.moveTo(400, 236); x.bezierCurveTo(460, 176, 620, 176, 680, 236); x.stroke(); x.setLineDash([]);
@@ -2390,7 +2393,7 @@ function buildCard(rank, newBest) {
   const top = 1040, gap = Math.min(62, (1832 - top) / Math.max(1, rows.length - 1)), fs = Math.round(Math.min(36, gap * .62)), bh = Math.round(gap * .86);
   rows.forEach((r, i) => { const yy = top + i * gap; x.textAlign = 'left'; x.fillStyle = 'rgba(255,255,255,.06)'; x.fillRect(70, yy - bh * .74, 940, bh);
     x.font = `500 ${fs}px sans-serif`; x.fillStyle = '#cfe0f1'; x.fillText(r[0], 96, yy); x.textAlign = 'right'; x.font = `700 ${fs}px sans-serif`; x.fillStyle = '#fff'; x.fillText(r[1], 984, yy); });
-  x.textAlign = 'center'; x.font = '700 36px sans-serif'; x.fillStyle = '#38bdf8'; x.fillText('Play free · ' + (location.hostname && !location.hostname.includes('claude') ? location.hostname : 'AeroQuest'), 540, 1888);
+  x.textAlign = 'center'; x.font = '700 36px sans-serif'; x.fillStyle = '#38bdf8'; x.fillText('Play free · ' + (location.hostname && !location.hostname.includes('claude') ? location.hostname : 'Aerostart'), 540, 1888);
   return c.toDataURL('image/jpeg', .92);
 }
 $('shareBtn').onclick = async e => {
@@ -2399,7 +2402,7 @@ $('shareBtn').onclick = async e => {
   track('share', { route: RT.id, score: G.score }); [...new Set(G.flyovers.filter(f => f.got).map(f => f.key)), ...(G.lounge.got ? ['lounge'] : [])].forEach(k => spTrack(k, 'shared'));
   try {
     if (navigator.share) {
-      const blob = await (await fetch($('cardImg').src)).blob(); const file = new File([blob], 'aeroquest-score.jpg', { type: blob.type || 'image/jpeg' });
+      const blob = await (await fetch($('cardImg').src)).blob(); const file = new File([blob], 'aerostart-score.jpg', { type: blob.type || 'image/jpeg' });
       if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], text: shareText + link }); note.textContent = 'Shared!'; return; }
       await navigator.share({ text: shareText + link }); note.textContent = 'Shared!'; return;
     }
@@ -2585,6 +2588,7 @@ window.addEventListener('pagehide', () => { if (G && G.state === 'fly') track('f
 track('open');
 
 /* ---------------- Pilot sign-up (email) ---------------- */
+// Setting this sends player data off the device: update privacy_01.html first.
 const EMAIL_URL = '';   // where sign-ups are sent: a form/endpoint that accepts POSTed JSON (Formspree, a Google Apps Script, Mailchimp/Supabase function...)
 const pilot = () => store.get('pilot', null);
 let pilotBack = 'menu';
@@ -2615,6 +2619,7 @@ $('pSkip').onclick = e => { e.stopPropagation(); store.set('pilotSkips', store.g
    PBKDF2 hash, never as plain text. To make accounts work across phones, set AUTH_URL to your sign-in server
    (e.g. a Supabase or Firebase function) that accepts POSTed JSON { action: 'register' | 'login' | 'reset', email,
    password, callsign, optin } and answers { ok: true, callsign, token } or { ok: false, error: 'message' }. */
+// Setting this sends player data off the device: update privacy_01.html first.
 const AUTH_URL = '';
 const session = () => store.get('session', null);
 let acctMode = 'login';
@@ -2742,7 +2747,7 @@ function mathQuestion() {                        // simple multiplication, new n
 }
 /* ---------------- Disclaimer ---------------- */
 const CONTACT_EMAIL = '';   // add your support email before launch
-$('legalContact').innerHTML = CONTACT_EMAIL ? `Questions, or want your data removed? Email <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>.` : 'Questions, or want your data removed? Contact the developer through the website where you found this game.';
+$('legalContact').innerHTML = CONTACT_EMAIL ? `Questions, or want your data removed? Email <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>.` : 'Questions, or want your data removed? Our contact address is in the <a class="legallink" href="privacy_01.html">Privacy Policy</a>.';
 function showLegal() { openPanel('legalOv'); track('legal_view'); }
 document.querySelectorAll('[data-legal]').forEach(b => b.onclick = e => { e.stopPropagation(); if ($('splashOv').style.display === 'flex') { $('splashOv').style.display = 'none'; panelBack = null; legalFromSplash = true; }
   if ($('acctOv').style.display === 'flex') { legalOnTop = true; $('legalOv').style.display = 'flex'; $('legalOv').querySelector('.card').scrollTop = 0; track('legal_view'); return; }   // over the account panel: leave what's underneath alone
