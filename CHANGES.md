@@ -1,3 +1,8 @@
+# Aerostart: update 10, developer name (December 27, 2026)
+
+- The start page shows "Developed by BridgeWatch Studios LC" under the title. The same name is in the page title and details, the disclaimer, the app manifest and the titles of the legal pages.
+- The offline cache is now `aerostart-v8`.
+
 # Aerostart: TikTok version 5, score bar at the top (December 27, 2026)
 
 - The score bar now sits at the very top, left of TikTok's ••• / ✕ buttons, with messages right under it. On narrow phones it goes just below the buttons.

@@ -1,7 +1,7 @@
 {
   "name": "Aerostart",
   "short_name": "Aerostart",
-  "description": "Fly a 60-second route across the USA. Collect pins, dodge storms, nail the landing.",
+  "description": "Fly a 60-second route across the USA. Collect pins, dodge storms, nail the landing. Developed by BridgeWatch Studios LC.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
