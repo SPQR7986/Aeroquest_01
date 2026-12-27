@@ -1741,15 +1741,20 @@ function showMove(move, px, py, t, s = 1) {       // one looping demonstration a
   }
   ctx.restore();
 }
-function drawHint() {                             // in a real flight: the same hand, for a moment, when a new pilot needs it
+const COACH_TIME = 15;                            // seconds the hand keeps helping in the flight right after the lesson; never later
+const coaching = () => G.coach && G.t < COACH_TIME;
+function drawHint() {                             // the shared flight code asks for hints all flight long; most are ignored here
   const h = G.hint; if (!h || G.state !== 'fly' || G.crash || screen !== 'fly') return;
   const k = G.t - h.t0; if (k > (h.dir === 'boost' ? 3.4 : 1.7)) { G.hint = null; return; }
-  const p = planeScreen(); showMove(h.dir === 'boost' ? 'boost' : h.dir > 0 ? 'right' : 'left', p.x, p.y, k, .8);
+  const p = planeScreen();
+  if (G.traffic.some(a => a.tcas && a.state === 'live' && a.safe === h.dir)) {      // collision warning: a plain arrow to the safe side
+    ctx.save(); ctx.globalAlpha = .85 + .15 * Math.sin(k * 14); swipeTrail(p.x + h.dir * 46, p.y, h.dir * 34, 0, 15); ctx.restore();
+  } else if (coaching()) showMove(h.dir === 'boost' ? 'boost' : h.dir > 0 ? 'right' : 'left', p.x, p.y, k, .8);
 }
 function updateTutorial() {                       // called by the shared flight code on every step of a flight
   if (screen === 'lesson') { if (G.d > 3600) G.d -= 3200; return; }   // the lesson never reaches the runway
-  if (G.level !== 1 || G.boosts || G.boostTip || G.hint || G.t < 14 || G.finalShown) return;         // still no boost? show the double tap once, when the sky is clear
-  const clear = ![...G.traffic, ...G.drones].some(a => a.state === 'live') && !G.storms.some(s => s.d > G.d - 150 && s.d - G.d < 700);
+  if (!coaching() || G.boosts || G.boostTip || G.hint || G.t < 7 || G.t > COACH_TIME - 3.4) return;   // one reminder of the double tap, when the sky is clear
+  const clear = ![...G.traffic, ...G.drones].some(a => a.state === 'live') && !G.storms.some(s => s.d > G.d - 150 && s.d - G.d < 500);
   if (clear) { G.boostTip = true; hint('boost', true); }
 }
 
@@ -1817,7 +1822,7 @@ function drawReady() {                            // after the lesson: what to f
     items.forEach(([k, s], i) => { const ix = x + 14 + (w - 28) * (i * 2 + 1) / 6; THINGS[k](ix, ry + 63); text(s, ix, ry + 107, 13, INK, '700'); }); };
   row(y + 60, 'Fly over these', '#15803d', '#dcfce7', [['pin', 'Pins'], ['sponsor', 'Sponsors'], ['airway', 'Blue line']]);
   row(y + 192, 'Steer around these', '#b91c1c', '#fee2e2', [['storm', 'Storms'], ['drone', 'Drones'], ['plane', 'Planes']]);
-  textButton('start', 'Start flying', x + 20, y + h - 70, w - 40, 56, startFlight, true);
+  textButton('start', 'Start flying', x + 20, y + h - 70, w - 40, 56, () => { startFlight(); G.coach = true; }, true);
 }
 /* ---------------- Start ---------------- */
 showMenu();
