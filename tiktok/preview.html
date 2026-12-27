@@ -7,9 +7,15 @@ html,body{margin:0;height:100%;background:#0b1726;overflow:hidden}
 #phone{position:fixed;inset:0;margin:auto;max-width:430px;max-height:932px}
 canvas{width:100%;height:100%;display:block;touch-action:none}
 #menu{position:absolute;top:12px;right:10px;width:86px;height:30px;border-radius:15px;background:rgba(0,0,0,.35);color:#fff;font:700 13px/30px sans-serif;text-align:center;pointer-events:none}
-</style></head><body><div id="phone"><div id="menu">••• | ✕</div></div>
+#nextday{position:absolute;top:12px;left:10px;height:30px;border:0;border-radius:15px;padding:0 12px;background:rgba(0,0,0,.45);color:#fff;font:700 12px/30px sans-serif}
+</style></head><body><div id="phone"><div id="menu">••• | ✕</div><button id="nextday" title="Only in this preview: moves the game's clock to tomorrow">Preview: next day</button></div>
 <script>
 (() => {
+  // Preview only: the button moves the clock ahead one day, to try the daily flights and the chest.
+  const realNow = Date.now.bind(Date), KEY = 'tiktok_preview_days'; let days = +localStorage.getItem(KEY) || 0;
+  Date.now = () => realNow() + days * 86400000;
+  const next = document.getElementById('nextday'); for (const e of ['pointerdown', 'pointerup']) next.addEventListener(e, ev => ev.stopPropagation());
+  next.onclick = () => localStorage.setItem(KEY, ++days);
   const phone = document.getElementById('phone'), on = {}, listen = k => fn => { (on[k] = on[k] || []).push(fn); }, fire = (k, e) => (on[k] || []).forEach(f => f(e));
   window.TTMinis = { game: {
     createCanvas() { const c = document.createElement('canvas'); phone.prepend(c); return c; },
