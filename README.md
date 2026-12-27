@@ -1,6 +1,6 @@
-# AeroQuest Non-Stop edition
+# Aerostart Non-Stop edition
 
-This is the **no-questions** version of AeroQuest. It's the same game (all 7 routes, hotels, sponsors, concerts, car rentals, traffic, drones, lo-fi music, accounts), but **no landmark or math questions pop up on any route**, so the flight never stops for a quiz.
+This is the **no-questions** version of Aerostart. It's the same game (all 7 routes, hotels, sponsors, concerts, car rentals, traffic, drones, lo-fi music, accounts), but **no landmark or math questions pop up on any route**, so the flight never stops for a quiz.
 
 - One switch controls it: `NO_QUIZZES = true` near the top of index.html. Set it to `false` to bring the questions back.
 - **Rank targets are lower** than the quiz edition (Expert test pilot 4,800 · Captain 3,300 · First Officer 2,400 · Second Officer 1,600), because quiz points are gone.
@@ -9,7 +9,7 @@ This is the **no-questions** version of AeroQuest. It's the same game (all 7 rou
 
 ---
 
-# AeroQuest USA: put it online for free
+# Aerostart: put it online for free
 
 This folder is the whole web app. There's no server, no database and nothing to install.
 
@@ -100,7 +100,7 @@ Out at sea, the old hotel spots that fall on water are **Azure Wake Cruises** cr
 
 **Back / Forward buttons:** a ‹ Back / Forward › bar sits at the bottom of every page before and after a flight (start page, email page, route menu, score card, rewards, scoreboard, trips, sponsor view, disclaimer). It works like a browser's back and forward buttons, greys out when there's nowhere to go, and hides during a flight (the Exit button is there instead). On a computer, Alt + ← / → do the same. A score card stays reachable until you go back to the route menu, which starts a fresh game. Code: `NAV`, `navGo()`, `navShow()`.
 
-**Menu title plane:** on the route menu, a small plane flies in from the left along the "AeroQuest" title line and stops just after the word, inside the blue card. It replays each time the menu appears (`flyMenuPlane()`; motion is skipped for players who turn on reduced motion).
+**Menu title plane:** on the route menu, a small plane flies in from the left along the "Aerostart" title line and stops just after the word, inside the blue card. It replays each time the menu appears (`flyMenuPlane()`; motion is skipped for players who turn on reduced motion).
 
 **Lo-fi soundtrack:** made in code with the Web Audio API (no music files, so nothing to license and nothing extra to download). Mellow keys, bass, swung drums and vinyl crackle at 74 BPM; each route gets one of three chord progressions. It plays only while flying and fades out for pop-ups, the exit question, crashes and landing. Players can switch it with the **🎵 Lo-fi on/off** button next to Exit (remembered on the device); the 🔊 mute button silences it too. Tune it in `LOFI` (tempo, volume, chords).
 
@@ -120,7 +120,7 @@ The names "Skyline Suites", "86", "Birdie Bay Golf", "Lumen Ridge Medical Center
 Drones come in ahead of you on the left or right and drift toward your plane. Steer around them: −250 if one clips you, +50 for a close dodge. Change them in `DRONE` and `DRONE_DEFS` in `index.html`.
 
 ## Start page
-The game opens on a start page: a blue sky banner with the airplane flying a JFK → MIA route, the AeroQuest name, one line about the game and a big blue **Start** button that leads to the route list. In the investor demo it appears after "Choose a route & play". The banner's plane is drawn in the page (an SVG) to match the in-game plane.
+The game opens on a start page: a blue sky banner with the airplane flying a JFK → MIA route, the Aerostart name, one line about the game and a big blue **Start** button that leads to the route list. In the investor demo it appears after "Choose a route & play". The banner's plane is drawn in the page (an SVG) to match the in-game plane.
 
 ## Cars, math questions and disclaimer
 - **Cars** drive both ways along the highways on every map (`setupCars()`); there are more of them on longer roads.
@@ -173,7 +173,7 @@ Every route starts at **Level 1** (3 storms, 3 crossing planes, 3 drones, no ice
 - Points are saved on the player's device for now. Sponsors are fictional demos and points have no cash value; real rewards need a signed agreement with each brand and a server that keeps every player's log. Point and redeem events are sent to `ANALYTICS_URL` (`points_earned`, `points_redeem`, `points_view`) when it is set.
 
 ## Flying today?
-The ✈️ button on the route menu lets players pick their trip. If it exists it starts; if not, the request is saved (it shows up in the sponsor view) and they're offered the other direction or today's route. In the full Aerostart app this is where a live flight lookup (flight number → route) would plug in.
+The ✈️ button on the route menu lets players pick their trip. If it exists it starts; if not, the request is saved (it shows up in the sponsor view) and they're offered the other direction or today's route. In the full version this is where a live flight lookup (flight number → route) would plug in.
 
 ## Score card
 At the end of a flight the game draws a 1080 × 1920 score card (9:16, the TikTok / Reels / Stories size) with both airport codes, both city names and a photo of each city, then the score, rank and a line for every bonus. **Share score** sends it as a picture. The **🏆 City progress** button next to Share score opens the scoreboard; its Back button returns to the score card. Below them, **🗂️ FLYOVER LOG** opens the player's points.
