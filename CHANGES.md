@@ -1,3 +1,8 @@
+# Aerostart: TikTok version, first playable flight (December 27, 2026)
+
+- New `tiktok/` folder with a native TikTok version: route menu, flight school, full flights on all 7 routes, pause and score screen.
+- The web game is unchanged. See "TikTok version" in README.md.
+
 # Aerostart: update 9 (December 27, 2026)
 
 ## What changed since update 8

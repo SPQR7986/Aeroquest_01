@@ -1,0 +1,8 @@
+{
+  "projectname": "Aerostart",
+  "appid": "REPLACE_WITH_YOUR_CLIENT_KEY",
+  "setting": {
+    "es6": true,
+    "minified": false
+  }
+}

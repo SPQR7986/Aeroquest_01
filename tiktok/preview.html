@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<!-- Plays the TikTok package in an ordinary browser by standing in for TikTok's runtime. For checking only: it is not
+     part of the package, and it does not replace a test inside the TikTok app. Open it through a web server. -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta name="robots" content="noindex"><title>Aerostart: TikTok version preview</title><style>
+html,body{margin:0;height:100%;background:#0b1726;overflow:hidden}
+#phone{position:fixed;inset:0;margin:auto;max-width:430px;max-height:932px}
+canvas{width:100%;height:100%;display:block;touch-action:none}
+#menu{position:absolute;top:12px;right:10px;width:86px;height:30px;border-radius:15px;background:rgba(0,0,0,.35);color:#fff;font:700 13px/30px sans-serif;text-align:center;pointer-events:none}
+</style></head><body><div id="phone"><div id="menu">••• | ✕</div></div>
+<script>
+(() => {
+  const phone = document.getElementById('phone'), on = {}, listen = k => fn => { (on[k] = on[k] || []).push(fn); }, fire = (k, e) => (on[k] || []).forEach(f => f(e));
+  window.TTMinis = { game: {
+    createCanvas() { const c = document.createElement('canvas'); phone.prepend(c); return c; },
+    createImage() { const im = new Image(), set = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src').set;
+      Object.defineProperty(im, 'src', { set(v) { set.call(im, 'package/' + v); } }); return im; },
+    getSystemInfoSync: () => ({ windowWidth: phone.clientWidth, windowHeight: phone.clientHeight, pixelRatio: devicePixelRatio, safeArea: { top: 0, bottom: phone.clientHeight } }),
+    getMenuButtonBoundingClientRect: () => ({ top: 12, bottom: 42, left: phone.clientWidth - 96, right: phone.clientWidth - 10, width: 86, height: 30 }),
+    getStorageSync: k => localStorage.getItem('tiktok_preview_' + k) ?? '', setStorageSync: (k, v) => localStorage.setItem('tiktok_preview_' + k, v),
+    createWebAudioContext: () => new AudioContext(), reportScene(o) { window.reported = o; },
+    onTouchStart: listen('start'), onTouchMove: listen('move'), onTouchEnd: listen('end'), onTouchCancel: listen('cancel'), onShow: listen('show'), onHide: listen('hide') } };
+  const send = k => e => { const r = phone.getBoundingClientRect(); fire(k, { changedTouches: [{ identifier: e.pointerId, clientX: e.clientX - r.left, clientY: e.clientY - r.top }] }); };
+  phone.addEventListener('pointerdown', send('start')); addEventListener('pointermove', send('move')); addEventListener('pointerup', send('end')); addEventListener('pointercancel', send('cancel'));
+  document.addEventListener('visibilitychange', () => fire(document.hidden ? 'hide' : 'show'));
+})();
+</script><script src="package/game.js"></script></body></html>
