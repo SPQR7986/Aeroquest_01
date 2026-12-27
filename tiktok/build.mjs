@@ -8,7 +8,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const HERE = dirname(fileURLToPath(import.meta.url)), ROOT = join(HERE, '..'), OUT = join(HERE, 'package');
-const CLIENT_KEY = process.env.TIKTOK_CLIENT_KEY || 'REPLACE_WITH_YOUR_CLIENT_KEY';   // public app id, not the client secret
+const CLIENT_KEY = process.env.TIKTOK_CLIENT_KEY || 'mgqzb1lor5vuulwf';   // Aerostart's public app id, not the client secret
 
 const lines = readFileSync(join(ROOT, 'index.html'), 'utf8').split('\n');
 const fail = msg => { throw new Error(`tiktok/build.mjs: ${msg}`); };
