@@ -7,10 +7,14 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Aerostart">
-<meta name="description" content="Fly a 60-second route across the USA. Collect pins, dodge storms, nail the landing.">
+<meta name="description" content="Fly a 60-second route across the USA. Collect pins, dodge storms, nail the landing. Developed by BridgeWatch Studios LC.">
+<meta name="author" content="BridgeWatch Studios LC">
+<meta property="og:title" content="Aerostart by BridgeWatch Studios LC">
+<meta property="og:description" content="Fly a 60-second route across the USA. Collect pins, dodge storms, nail the landing.">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Aerostart","author":{"@type":"Organization","name":"BridgeWatch Studios LC"},"publisher":{"@type":"Organization","name":"BridgeWatch Studios LC"}}</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Aerostart</title>
+<title>Aerostart by BridgeWatch Studios LC</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; height: 100%; background: #0b1726; overflow: hidden;
@@ -249,6 +253,7 @@
   .legal h4 { margin: 14px 0 4px; font-size: 14px; color: #7dd3fc; }
   .legal p { margin: 0; font-size: 13px; line-height: 1.5; color: #cfe0f1; }
   .legal .sub { margin-bottom: 4px; }
+  .devby { color: #cfe3f7; font-size: 15px; margin: 2px 0 10px; } .devby b { color: #fff; }
   .legallink { background: none; border: 0; color: #7f9bb8; font-size: 12px; text-decoration: underline; cursor: pointer; padding: 4px; }
   .legalrow { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 10px; margin-top: 6px; } a.legallink { display: inline-block; }
   .vidwrap { position: relative; border-radius: 18px; overflow: hidden; background: #000; box-shadow: 0 12px 30px rgba(0,0,0,.4); }
@@ -376,6 +381,7 @@
         </svg></div>
       </div>
       <h1 class="stitle">Aerostart</h1>
+      <div class="devby" id="devBy">Developed by <b>BridgeWatch Studios LC</b></div>
       <div class="stag"><b>Non-Stop edition:</b> 60-second flights over real cities with no questions. Collect rewards, dodge traffic, land it smooth.</div>
       <div class="feats"><div><span>✈️</span><b>Steer</b><small>Drag left &amp; right</small></div><button type="button" class="featbtn" id="ptsBtn"><span>🎁</span><b>My points</b><small>Tap to see your flyover points</small></button><div><span>🛬</span><b>Land</b><small>On the centerline</small></div></div>
       <button class="startbig" id="splashStart" type="button">▶ Start</button>
@@ -461,6 +467,7 @@
         <h4>9. No warranty</h4>
         <p>The game is provided "as is", without warranties of any kind. To the extent the law allows, the makers aren't liable for any loss or damage from using it.</p>
         <h4>10. Contact</h4>
+        <p>Aerostart is developed and published by BridgeWatch Studios LC.</p>
         <p id="legalContact"></p>
         <button class="btn alt" data-close="legalOv" type="button">← Back</button>
       </div>
