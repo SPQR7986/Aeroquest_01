@@ -122,7 +122,11 @@ function drawMenu() {
   chestRow(x + 14, y + 270, w - 28);
   const st = streakNow(), n = store.get('flights', 0);
   if (!small) text(n ? `${bank ? `${num(bank)} points to spend` : `${n} flight${n === 1 ? '' : 's'} flown`}${st ? ` · ${st}-day streak` : ''}` : 'Your first flight starts with a short lesson', cx, y + 353, 12.5, MUTED);
-  ['Game demo. Sponsors and rewards are fictional.', 'Contains flashing lights.'].forEach((l, i) => text(l, cx, y + h + 24 + i * 17, 11.5, '#e2e8f0'));
+  [tt.openLink ? 'Sponsors and rewards are fictional.' : 'Game demo. Sponsors and rewards are fictional.', 'Contains flashing lights.'].forEach((l, i) => text(l, cx, y + h + 24 + i * 17, 11.5, '#e2e8f0'));
+  if (tt.openLink) {                              // Android app only (android/): developer name and legal links
+    const ly = y + h + 24 + 34; text('Developed by BridgeWatch Studios LC', cx, ly, 11.5, '#e2e8f0');
+    [['privacy_01.html', 'Privacy Policy', -58], ['terms_01.html', 'Terms of Service', 58]].forEach(([page, s, dx]) => button(page, cx + dx - 56, ly + 8, 112, 32, () => tt.openLink(page), () => text(s, cx + dx, ly + 23, 12.5, '#7dd3fc', '700')));
+  }
 }
 
 /* ---- Flight ---- */
