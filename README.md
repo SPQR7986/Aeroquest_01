@@ -205,6 +205,11 @@ After changing `index.html` or `tiktok/src/`, run `node tiktok/build.mjs`. The p
 
 To check and try it on a phone: `npm install -g @ttmg/cli`, then from `tiktok/package/` run `ttmg check` and `ttmg dev --client-key mgqzb1lor5vuulwf`.
 
+# itch.io page
+
+`itch/` turns the TikTok version into a zip that plays in the browser on https://bridgewatch-studios.itch.io/aerostart3.
+After `node tiktok/build.mjs`, run `python3 itch/build.py aerostart-itch.zip` and upload the zip on itch.io (viewport 450 × 800).
+
 # Android app
 
 `android/` holds the app for Google Play. It shows the package from `tiktok/package/`, so both always play the same game.
