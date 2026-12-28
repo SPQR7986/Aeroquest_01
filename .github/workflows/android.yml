@@ -30,7 +30,12 @@ jobs:
     timeout-minutes: 15
     strategy:
       fail-fast: false
-      matrix: { api: [30, 35, 36] }
+      matrix:
+        include:
+          - { api: 36, tag: a, opts: '-gpu swiftshader_indirect -feature -Vulkan' }
+          - { api: 36, tag: b, opts: '-gpu swangle_indirect' }
+          - { api: 36, tag: c, opts: '-gpu swiftshader_indirect', emu: '12658423' }
+          - { api: 35, tag: c, opts: '-gpu swiftshader_indirect', emu: '12038310' }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -46,7 +51,9 @@ jobs:
           cores: 4
           ram-size: 4096M
           disable-animations: true
+          emulator-build: ${{ matrix.emu }}
+          emulator-options: -no-window -no-snapshot -noaudio -no-boot-anim ${{ matrix.opts }}
           script: bash android/play.sh out
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: 'screens-${{ matrix.api }}', path: screens }
+        with: { name: 'screens-${{ matrix.api }}${{ matrix.tag }}', path: screens }
