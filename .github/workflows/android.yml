@@ -32,10 +32,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { api: 36, tag: a, opts: '-gpu swiftshader_indirect -feature -Vulkan' }
-          - { api: 36, tag: b, opts: '-gpu swangle_indirect' }
-          - { api: 36, tag: c, opts: '-gpu swiftshader_indirect', emu: '12658423' }
-          - { api: 35, tag: c, opts: '-gpu swiftshader_indirect', emu: '12038310' }
+          - { api: 30, gpu: swiftshader_indirect }
+          - { api: 36, gpu: swangle_indirect }        # with swiftshader the emulator itself crashes on Android 15 and 16
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -51,9 +49,8 @@ jobs:
           cores: 4
           ram-size: 4096M
           disable-animations: true
-          emulator-build: ${{ matrix.emu }}
-          emulator-options: -no-window -no-snapshot -noaudio -no-boot-anim ${{ matrix.opts }}
+          emulator-options: -no-window -no-snapshot -noaudio -no-boot-anim -gpu ${{ matrix.gpu }}
           script: bash android/play.sh out
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: 'screens-${{ matrix.api }}${{ matrix.tag }}', path: screens }
+        with: { name: 'screens-${{ matrix.api }}', path: screens }

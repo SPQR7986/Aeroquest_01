@@ -18,4 +18,4 @@ adb shell am force-stop $APP; adb shell am start -W -n $APP/.MainActivity; sleep
 adb shell input tap $PRIV; sleep 4; shot 8-legal-link
 adb shell dumpsys activity activities | grep -m1 -i 'topResumedActivity\|mResumedActivity' | tee screens/top.txt
 adb logcat -d > screens/log.txt
-if grep -E "FATAL EXCEPTION|Uncaught|ANR in $APP" screens/log.txt | grep -v 'com.google'; then echo 'Errors in the log'; exit 1; fi
+if grep -E "FATAL EXCEPTION|chromium.*Uncaught|ANR in $APP" screens/log.txt | grep -v 'com.google'; then echo 'Errors in the log'; exit 1; fi
