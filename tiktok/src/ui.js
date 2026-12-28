@@ -4,7 +4,7 @@ const HUD_H = 62, HUD_FADE = BAR.y + HUD_H + 8;   // map labels fade out under t
 const INK = '#0f172a', MUTED = '#64748b', BLUE = '#1f6feb', TONE = { good: '#15803d', info: '#1e3a8a', bad: '#b91c1c' };
 let screen = 'menu', routeIdx = todayIdx, last = null;
 let buttons = [], pressed = null, drag = null, concert = null, result = null;
-const keys = {};                                  // the shared flight code also reads a keyboard; phones have none
+const keys = tt.keys || {};                       // the shared flight code also reads a keyboard; only the itch.io page (itch/) has one
 const buzz = ms => sfx(typeof ms === 'number' ? 'pin' : ms[0] >= 30 ? 'bad' : 'good');
 
 /* ---- Drawing helpers ---- */
@@ -124,7 +124,7 @@ function drawMenu() {
   const st = streakNow(), n = store.get('flights', 0);
   if (!small) text(n ? `${bank ? `${num(bank)} points to spend` : `${n} flight${n === 1 ? '' : 's'} flown`}${st ? ` · ${st}-day streak` : ''}` : 'Your first flight starts with a short lesson', cx, y + 353, 12.5, MUTED);
   [tt.openLink ? 'Sponsors and rewards are fictional.' : 'Game demo. Sponsors and rewards are fictional.', 'Contains flashing lights.'].forEach((l, i) => text(l, cx, y + h + 24 + i * 17, 11.5, '#e2e8f0'));
-  if (tt.openLink) {                              // Android app only (android/): developer name and legal links
+  if (tt.openLink) {                              // only in the Android app and on itch.io: developer name and legal links
     const ly = y + h + 24 + 34; text('Developed by BridgeWatch Studios LC', cx, ly, 11.5, '#e2e8f0');
     [['privacy_01.html', 'Privacy Policy', -58], ['terms_01.html', 'Terms of Service', 58]].forEach(([page, s, dx]) => button(page, cx + dx - 56, ly + 8, 112, 32, () => tt.openLink(page), () => text(s, cx + dx, ly + 23, 12.5, '#7dd3fc', '700')));
   }
