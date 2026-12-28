@@ -5,15 +5,16 @@ mkdir -p screens; APP=com.bridgewatchstudios.aerostart; APK=$(find "$1" -name ap
 shot() { adb exec-out screencap -p > "screens/$1.png"; }
 adb install -r "$APK" || exit 1
 adb logcat -c
-adb shell am start -W -n $APP/.MainActivity; sleep 12; shot 1-menu
-spot() { python3 android/spot.py "$1" "screens/$2.png" || { echo "No $1 button in $2"; adb logcat -d | grep -i 'chromium\|WebViewFactory\|AndroidRuntime' | tail -30; exit 1; }; }
+adb shell am start -W -n $APP/.MainActivity; sleep 8
+for i in 1 2 3 4 5 6 7 8; do shot 1-menu; python3 android/spot.py fly screens/1-menu.png >/dev/null && break; sleep 5; done
+spot() { python3 android/spot.py "$1" "screens/$2.png" || { echo "No $1 button in $2"; adb shell dumpsys window | grep mCurrentFocus; adb logcat -d | grep -i 'CONSOLE\|AndroidRuntime\|ANR in' | tail -20; exit 1; }; }
 FLY=$(spot fly 1-menu) || { echo "$FLY"; exit 1; }; PRIV=$(spot privacy 1-menu) || { echo "$PRIV"; exit 1; }; echo "Fly at $FLY, privacy at $PRIV"
 adb shell input tap $FLY; sleep 2; shot 2-lesson
 SKIP=$(spot skip 2-lesson) || { echo "$SKIP"; exit 1; }; echo "Lesson opened, skip at $SKIP"; adb shell input tap $SKIP; sleep 5; shot 3-flight
 adb shell input swipe 540 1500 800 1500 700; sleep 1; shot 4-steer
 adb shell input keyevent KEYCODE_BACK; sleep 1; shot 5-back-pauses; R=$(spot fly 5-back-pauses) || { echo "$R"; exit 1; }; echo "Back paused the flight, Keep flying at $R"
 adb shell input keyevent KEYCODE_HOME; sleep 2; adb shell am start -W -n $APP/.MainActivity; sleep 2; shot 6-returned
-adb shell am force-stop $APP; adb shell am start -W -n $APP/.MainActivity; sleep 8; shot 7-restarted; R=$(spot fly 7-restarted) || { echo "$R"; exit 1; }; echo "Menu again after a restart"
+adb shell am force-stop $APP; adb shell am start -W -n $APP/.MainActivity; sleep 15; shot 7-restarted; R=$(spot fly 7-restarted) || { echo "$R"; exit 1; }; echo "Menu again after a restart"
 adb shell input tap $PRIV; sleep 4; shot 8-legal-link
 adb shell dumpsys activity activities | grep -m1 -i 'topResumedActivity\|mResumedActivity' | tee screens/top.txt
 adb logcat -d > screens/log.txt
