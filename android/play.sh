@@ -6,7 +6,7 @@ shot() { adb exec-out screencap -p > "screens/$1.png"; }
 adb install -r "$APK" || exit 1
 adb logcat -c
 adb shell am start -W -n $APP/.MainActivity; sleep 8
-for i in 1 2 3 4 5 6 7 8; do shot 1-menu; python3 android/spot.py fly screens/1-menu.png >/dev/null && break; sleep 5; done
+for i in 1 2 3 4 5 6 7 8; do shot 1-menu; python3 android/spot.py fly screens/1-menu.png >/dev/null && break; sleep 5; adb get-state >/dev/null || { echo 'The emulator itself stopped'; exit 1; }; done
 spot() { python3 android/spot.py "$1" "screens/$2.png" || { echo "No $1 button in $2"; adb shell dumpsys window | grep mCurrentFocus; adb logcat -d | grep -i 'CONSOLE\|AndroidRuntime\|ANR in' | tail -20; exit 1; }; }
 FLY=$(spot fly 1-menu) || { echo "$FLY"; exit 1; }; PRIV=$(spot privacy 1-menu) || { echo "$PRIV"; exit 1; }; echo "Fly at $FLY, privacy at $PRIV"
 adb shell input tap $FLY; sleep 2; shot 2-lesson
