@@ -204,3 +204,13 @@ TikTok stopped accepting HTML games in September 2026, so `index.html` can't be 
 After changing `index.html` or `tiktok/src/`, run `node tiktok/build.mjs`. The package carries Aerostart's client key, which is public. Never put the client **secret** in this folder.
 
 To check and try it on a phone: `npm install -g @ttmg/cli`, then from `tiktok/package/` run `ttmg check` and `ttmg dev --client-key mgqzb1lor5vuulwf`.
+
+# Android app
+
+`android/` holds the app for Google Play. It shows the package from `tiktok/package/`, so both always play the same game.
+
+1. Raise `versionCode` in `android/app/build.gradle` by 1 for every upload.
+2. Push. GitHub (Actions, "Android") builds `app-release.aab`, plays the app on emulators and keeps the pictures.
+3. Sign the `.aab` with the upload key, then upload it in Play Console. The key is kept outside this repository, which is public. Never commit it.
+
+The app id `com.bridgewatchstudios.aerostart` can't change once the game is on Google Play.

@@ -1,5 +1,6 @@
 package com.bridgewatchstudios.aerostart;
 
+import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
@@ -69,7 +70,7 @@ public class MainActivity extends Activity {
         Toast.makeText(this, R.string.back_again, Toast.LENGTH_SHORT).show();
     }
 
-    @SuppressWarnings("deprecation")
+    @SuppressLint("GestureBackNavigation") @SuppressWarnings("deprecation")
     @Override public void onBackPressed() { back(); }            // Android 12 and older
 
     @Override protected void onPause() {

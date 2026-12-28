@@ -38,6 +38,7 @@ const TQ = { cur: null, queue: [] };
 function toastClear() { TQ.cur = null; TQ.queue = []; }
 function toast(html, cls = 'info', ms = 1800) {   // the shared flight code writes messages as HTML: read out photo, title and small print
   const img = /<img[^>]*src="([^"]+)" style="border-color:([^"]+)"/.exec(html), small = /<small>([\s\S]*?)<\/small>/.exec(html);
+  cls = cls.split(' ')[0];                        // 'good has-photo' is a web style; only the color matters here
   const item = { cls, ms: ms / 1000, title: plain(html.replace(/<small>[\s\S]*?<\/small>/, '')), sub: small ? plain(small[1]) : '', img: img && { src: img[1], ring: img[2] } };
   if (cls === 'bad') { TQ.queue = TQ.queue.filter(q => q.cls !== 'bad'); TQ.queue.unshift(item); TQ.cur = null; return; }
   TQ.queue.push(item);
