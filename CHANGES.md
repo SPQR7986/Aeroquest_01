@@ -1,3 +1,7 @@
+# Aerostart: business contact address (December 30, 2026)
+
+- The privacy policy and terms give COO@bridgewatchstudios.com as the contact. The offline cache is now `aerostart-v10`.
+
 # Aerostart: Android app for Google Play (December 28, 2026)
 
 - New `android/` folder: an Android app that plays the same game as TikTok, offline and with no permissions. GitHub builds it and plays it on emulators after each change.
