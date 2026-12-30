@@ -1,3 +1,10 @@
+# Aerostart: Android app for Google Play (December 28, 2026)
+
+- New `android/` folder: an Android app that plays the same game as TikTok, offline and with no permissions. GitHub builds it and plays it on emulators after each change.
+- On Android, the menu shows the developer name and links to the privacy policy and terms.
+- The privacy policy and terms now cover the Android app and the web version as well as TikTok. The offline cache is now `aerostart-v9`.
+- TikTok version 6: messages with a photo (sponsor flyovers) now show their title. It was white on white.
+
 # Aerostart: update 10, developer name (December 27, 2026)
 
 - The start page shows "Developed by BridgeWatch Studios LC" under the title. The same name is in the page title and details, the disclaimer, the app manifest and the titles of the legal pages.

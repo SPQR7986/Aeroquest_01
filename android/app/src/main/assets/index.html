@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<!-- Runs the TikTok package inside the Android app by standing in for the parts of TikTok's runtime it uses. -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>Aerostart</title><style>
+html,body{margin:0;height:100%;background:#0b1726;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#phone{position:fixed;top:0;right:0;bottom:0;left:0;margin:auto;max-width:60vh}
+canvas{width:100%;height:100%;display:block;touch-action:none}
+</style></head><body><div id="phone"></div>
+<script>
+// A phone whose WebView is too old for the game (before 2020) gets a sentence instead of an empty screen. Written for old engines.
+window.onerror = function () { if (!window.started) document.getElementById('phone').innerHTML = '<p style="color:#fff;font:18px sans-serif;padding:40% 24px;text-align:center">Please update "Android System WebView" in Google Play, then open Aerostart again.</p>'; };
+</script>
+<script>
+// Rounded boxes for WebViews from before 2022. The game always passes one radius.
+if (!CanvasRenderingContext2D.prototype.roundRect) CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
+  r = Math.max(0, Math.min(r, w / 2, h / 2)); this.moveTo(x + r, y); this.arcTo(x + w, y, x + w, y + h, r); this.arcTo(x + w, y + h, x, y + h, r); this.arcTo(x, y + h, x, y, r); this.arcTo(x, y, x + w, y, r); this.closePath();
+};
+(() => {
+  const phone = document.getElementById('phone'), on = {}, listen = k => fn => { (on[k] = on[k] || []).push(fn); }, fire = (k, e) => (on[k] || []).forEach(f => f(e));
+  const q = new URLSearchParams(location.search), top = +q.get('top') || 0, bottom = +q.get('bottom') || 0, SITE = 'https://aerostart-game.vercel.app/';
+  window.TTMinis = { game: {
+    createCanvas() { const c = document.createElement('canvas'); phone.prepend(c); return c; },
+    createImage: () => new Image(),
+    getSystemInfoSync: () => ({ windowWidth: phone.clientWidth, windowHeight: phone.clientHeight, pixelRatio: devicePixelRatio, safeArea: { top, bottom: phone.clientHeight - bottom } }),
+    // There are no TikTok buttons here. An empty spot in the corner lets the score bar use the full width.
+    getMenuButtonBoundingClientRect: () => ({ left: phone.clientWidth + 8 - 10, right: phone.clientWidth, top: top + 10, bottom: top + 11, width: 2, height: 1 }),
+    getStorageSync: k => localStorage.getItem(k) ?? '', setStorageSync: (k, v) => localStorage.setItem(k, v),
+    createWebAudioContext: () => new AudioContext(), reportScene() { window.started = true; },
+    openLink(page) { location.href = SITE + page; },
+    onTouchStart: listen('start'), onTouchMove: listen('move'), onTouchEnd: listen('end'), onTouchCancel: listen('cancel'), onShow: listen('show'), onHide: listen('hide') } };
+  const send = k => e => { const r = phone.getBoundingClientRect(); fire(k, { changedTouches: [{ identifier: e.pointerId, clientX: e.clientX - r.left, clientY: e.clientY - r.top }] }); };
+  phone.addEventListener('pointerdown', send('start')); addEventListener('pointermove', send('move')); addEventListener('pointerup', send('end')); addEventListener('pointercancel', send('cancel'));
+  // Called by MainActivity
+  window.hideGame = () => fire('hide'); window.showGame = () => fire('show'); window.pauseGame = () => { fire('hide'); fire('show'); };
+})();
+</script><script src="game.js"></script></body></html>

@@ -1,0 +1,18 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'com.bridgewatchstudios.aerostart'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'com.bridgewatchstudios.aerostart'   // can never change once the game is on Google Play
+        minSdk 24
+        targetSdk 36
+        versionCode 1                                      // raise by 1 for every upload to Google Play
+        versionName '1.0'
+    }
+    buildTypes { release { minifyEnabled false } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    // The game itself is the built package in tiktok/package/, so TikTok and Android always play the same.
+    sourceSets { main { assets.srcDirs = ['src/main/assets', '../../tiktok/package'] } }
+    androidResources { ignoreAssetsPattern = '!project.config.json:!game.json' }
+}
